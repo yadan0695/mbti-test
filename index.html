@@ -4,6 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MBTI 犀利解剖室 · 专业深度版</title>
+    <meta name="description" content="融合 MBTI Step II 20子维度、荣格八维认知功能栈与 A/T 情绪稳态，撕下温柔面具直击恋爱与亲密关系死穴，生成专属晒图海报与好友契合度 PK。" />
+    <meta name="theme-color" content="#FF2A5F" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MBTI 犀利解剖室 · 测测你的真实底牌" />
+    <meta property="og:description" content="60道深度情境题 · 20个Step II子维度 · 荣格八维功能栈 · 恋爱死穴与好友双人契合度 PK。" />
+    <meta property="og:url" content="https://yadan0695.github.io/mbti-test/" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="MBTI 犀利解剖室 · 专业深度版" />
+    <meta name="twitter:description" content="撕下温柔面具，直击恋爱与亲密关系死穴，测完还能跟好友 PK 契合度。" />
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
@@ -210,6 +219,7 @@
             transform: translateY(-1px);
         }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 </head>
 <body class="flex flex-col items-center justify-center p-3 sm:p-6 md:p-8 antialiased">
 
@@ -279,6 +289,30 @@
                     </div>
                 </div>
 
+                <!-- 好友 PK 邀请横幅（URL 带 ?from= 时自动显示） -->
+                <div id="home-pk-banner" class="hidden max-w-xl mx-auto mb-5 bg-[#FFF0F3] border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl p-3.5 text-left">
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="bg-electric-red text-white border-2 border-[#111111] text-[11px] font-black px-2 py-0.5 rounded">好友 PK 邀请</span>
+                        <span class="text-sm font-black text-[#111111]">
+                            好友（<span id="home-pk-type" class="bg-neon-yellow px-1.5 border border-[#111111] rounded font-mono">INFJ-T</span>）邀请你测双人契合度！
+                        </span>
+                    </div>
+                    <p class="text-xs font-semibold text-neutral-700 mt-1.5">完成测试后，结果页会自动解锁你们的「化学反应评分 + 雷区避坑报告」。</p>
+                </div>
+
+                <!-- localStorage 自动存档恢复栏 -->
+                <div id="home-resume-bar" class="hidden max-w-xl mx-auto mb-5 flex flex-col sm:flex-row gap-2.5">
+                    <button id="btn-resume-quiz" type="button" class="hidden neo-btn flex-1 bg-acid-green text-[#111111] py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black cursor-pointer">
+                        继续上次进度（第 1 / 60 题）
+                    </button>
+                    <button id="btn-view-last" type="button" class="hidden neo-btn flex-1 bg-klein-blue text-white py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black cursor-pointer">
+                        查看上次报告（INFJ-T）
+                    </button>
+                    <button id="btn-clear-save" type="button" class="hidden neo-badge bg-white hover:bg-neutral-100 text-neutral-600 py-2 px-3 rounded-xl text-xs font-bold cursor-pointer">
+                        清除存档
+                    </button>
+                </div>
+
                 <button id="btn-start" type="button" class="neo-btn bg-electric-red text-white w-full sm:w-auto px-12 py-4 rounded-xl font-black text-lg tracking-wider cursor-pointer">
                     开始深度解剖 →
                 </button>
@@ -327,7 +361,7 @@
                     <button id="btn-back-home" type="button" class="text-xs font-bold text-neutral-500 hover:text-[#111111] underline cursor-pointer">
                         切换模式 / 回首页
                     </button>
-                    <span id="quiz-code-tag" class="text-[11px] font-black font-mono text-neutral-500 tracking-wider hidden sm:inline">FACET // SCAN</span>
+                    <span id="quiz-code-tag" class="text-[11px] font-black font-mono text-neutral-500 tracking-wider hidden sm:inline">⌨ 1-4 选择 · ← 上一题</span>
                 </div>
             </div>
         </section>
@@ -378,8 +412,9 @@
                         <p id="result-one-liner" class="mt-4 pt-3 border-t-2 border-[#111111] text-sm sm:text-base font-bold text-[#111111] leading-relaxed"></p>
                     </div>
 
-                    <!-- 快捷跳转标签 -->
-                    <div class="flex flex-wrap gap-2">
+                    <!-- 吸顶快捷跳转标签 -->
+                    <div id="sec-tabs" class="sticky top-2 z-30 bg-[#F4F1EA]/95 backdrop-blur border-[2.5px] border-[#111111] shadow-[3px_3px_0px_#111111] rounded-xl p-2 flex flex-wrap gap-1.5">
+                        <a href="#sec-pk" class="tab-chip bg-electric-red text-white text-xs font-black px-2.5 py-1 rounded-md">好友PK</a>
                         <a href="#sec-dims" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">五维指数</a>
                         <a href="#sec-facets" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">20子维度</a>
                         <a href="#sec-stack" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">认知功能栈</a>
@@ -389,6 +424,33 @@
                         <a href="#sec-stress" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">黑化与压力</a>
                         <a href="#sec-social" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">社交边界</a>
                         <a href="#sec-growth" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">破局处方</a>
+                        <a href="#sec-share" class="tab-chip bg-neon-yellow text-[#111111] text-xs font-black px-2.5 py-1 rounded-md">晒图码</a>
+                    </div>
+
+                    <!-- 好友双人契合度 PK 模块 -->
+                    <div id="sec-pk" class="neo-box bg-[#FFF0F3] rounded-xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="inline-block bg-electric-red text-white border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md">
+                                双人契合度 PK · 化学反应报告
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <label for="pk-friend-select" class="text-[11px] font-black text-[#111111]">对比好友：</label>
+                                <select id="pk-friend-select" class="border-2 border-[#111111] rounded-md px-2 py-0.5 text-xs font-black bg-white cursor-pointer">
+                                    <option value="">选择 TA 的类型</option>
+                                    <option value="INFJ">INFJ</option><option value="INTJ">INTJ</option>
+                                    <option value="INFP">INFP</option><option value="INTP">INTP</option>
+                                    <option value="ENFJ">ENFJ</option><option value="ENTJ">ENTJ</option>
+                                    <option value="ENFP">ENFP</option><option value="ENTP">ENTP</option>
+                                    <option value="ISFJ">ISFJ</option><option value="ISTJ">ISTJ</option>
+                                    <option value="ISFP">ISFP</option><option value="ISTP">ISTP</option>
+                                    <option value="ESFJ">ESFJ</option><option value="ESTJ">ESTJ</option>
+                                    <option value="ESFP">ESFP</option><option value="ESTP">ESTP</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="pk-content" class="bg-white border-2 border-[#111111] rounded-lg p-3.5 text-sm font-semibold text-[#111111] leading-relaxed">
+                            点击右上角选择伴侣/好友的 MBTI 类型，或把底部<strong>带二维码的专属邀请链接</strong>发给 TA，对方测完就能直接解锁双人契合度 PK。
+                        </div>
                     </div>
 
                     <!-- ② 五维倾向解剖进度条 -->
@@ -398,6 +460,7 @@
                             <span class="text-[11px] font-bold text-neutral-600 font-mono">WEIGHTED SPECTRUM</span>
                         </div>
                         <div id="dimension-bars" class="space-y-4"></div>
+                        <div id="borderline-box" class="hidden mt-4 pt-3.5 border-t-2 border-dashed border-[#111111]"></div>
                     </div>
 
                     <!-- ③ MBTI Step II · 20 子维度 DNA 切片（深度版完整展示） -->
@@ -547,22 +610,91 @@
                         <ol id="result-growth-list" class="space-y-2.5 text-sm sm:text-base font-semibold text-[#111111] leading-relaxed"></ol>
                     </div>
 
+                    <!-- ⑪ 扫码邀请与晒图分享卡片 -->
+                    <div id="sec-share" class="neo-box bg-white rounded-xl p-4 sm:p-5">
+                        <div class="flex flex-col sm:flex-row items-center gap-4">
+                            <div class="flex-shrink-0 bg-white border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl p-2">
+                                <canvas id="inline-qr-canvas" width="128" height="128" class="w-28 h-28 sm:w-32 sm:h-32 block"></canvas>
+                            </div>
+                            <div class="flex-1 text-center sm:text-left space-y-2">
+                                <div class="inline-block bg-electric-red text-white border-2 border-[#111111] text-[11px] font-black tracking-wider px-2.5 py-0.5 rounded">
+                                    10 · 邀请好友来测 · 晒图二维码
+                                </div>
+                                <h3 class="text-base sm:text-lg font-black text-[#111111]">
+                                    生成带二维码的专属鉴定海报
+                                </h3>
+                                <p class="text-xs sm:text-sm font-semibold text-neutral-600 leading-relaxed">
+                                    保存到相册发微信/QQ/朋友圈，好友长按或扫码即可直接开测；也可以直接复制测试链接丢进群聊。
+                                </p>
+                                <div class="flex items-center justify-center sm:justify-start gap-2 pt-1">
+                                    <span id="share-url-display" class="text-[11px] font-mono font-bold bg-[#F4F1EA] border-2 border-[#111111] px-2.5 py-1 rounded-md break-all">https://yadan0695.github.io/mbti-test/</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <!-- 底部操作按钮 -->
-                    <div class="pt-5 border-t-[3px] border-[#111111] flex flex-col sm:flex-row gap-3">
-                        <button id="btn-copy-full" type="button" class="neo-btn flex-1 bg-klein-blue text-white py-3.5 px-5 rounded-xl font-black text-sm sm:text-base tracking-wide cursor-pointer">
+                    <div class="pt-5 border-t-[3px] border-[#111111] grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <button id="btn-gen-poster" type="button" class="neo-btn bg-electric-red text-white py-3.5 px-5 rounded-xl font-black text-sm sm:text-base tracking-wide cursor-pointer sm:col-span-2">
+                            生成晒图海报（含二维码）· 可保存/分享微信QQ
+                        </button>
+                        <button id="btn-copy-link" type="button" class="neo-btn bg-acid-green text-[#111111] py-3 px-4 rounded-xl font-black text-sm tracking-wide cursor-pointer">
+                            复制测试链接邀请好友
+                        </button>
+                        <button id="btn-copy-full" type="button" class="neo-btn bg-klein-blue text-white py-3 px-4 rounded-xl font-black text-sm tracking-wide cursor-pointer">
                             复制完整解剖报告
                         </button>
-                        <button id="btn-copy-short" type="button" class="neo-btn flex-1 bg-acid-green text-[#111111] py-3.5 px-5 rounded-xl font-black text-sm sm:text-base tracking-wide cursor-pointer">
+                        <button id="btn-copy-short" type="button" class="neo-btn bg-white text-[#111111] py-3 px-4 rounded-xl font-black text-sm tracking-wide cursor-pointer">
                             复制精简晒图文案
                         </button>
-                        <button id="btn-restart" type="button" class="neo-btn bg-neon-yellow text-[#111111] py-3.5 px-6 rounded-xl font-black text-sm sm:text-base tracking-wide cursor-pointer">
-                            重测
+                        <button id="btn-restart" type="button" class="neo-btn bg-neon-yellow text-[#111111] py-3 px-4 rounded-xl font-black text-sm tracking-wide cursor-pointer">
+                            重新测试
                         </button>
                     </div>
                 </div>
             </div>
         </section>
     </main>
+
+    <!-- 边界均衡 · 隔壁类型对比弹窗 -->
+    <div id="compare-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="neo-card-lg rounded-2xl w-full max-w-2xl bg-[#F4F1EA] overflow-hidden my-auto">
+            <div class="bg-[#111111] text-white px-4 py-3 flex items-center justify-between">
+                <span id="compare-modal-title" class="text-xs font-black tracking-wider">边界均衡型 · 隔壁类型对比</span>
+                <button id="btn-close-compare" type="button" class="bg-[#FF2A5F] text-white border-2 border-white px-2.5 py-0.5 rounded text-xs font-black cursor-pointer">关闭 ×</button>
+            </div>
+            <div id="compare-modal-body" class="p-4 sm:p-5 space-y-3 max-h-[75vh] overflow-y-auto"></div>
+        </div>
+    </div>
+
+    <!-- 晒图海报预览弹窗 -->
+    <div id="poster-modal" class="fixed inset-0 bg-black/75 z-50 hidden items-center justify-center p-3 sm:p-6 overflow-y-auto">
+        <div class="neo-card-lg rounded-2xl w-full max-w-md bg-[#F4F1EA] overflow-hidden my-auto">
+            <div class="bg-[#111111] text-white px-4 py-3 flex items-center justify-between">
+                <span class="text-xs font-black tracking-wider">专属晒图海报 · 含测试二维码</span>
+                <button id="btn-close-modal" type="button" class="bg-[#FF2A5F] text-white border-2 border-white px-2.5 py-0.5 rounded text-xs font-black cursor-pointer">关闭 ×</button>
+            </div>
+            <div class="p-4 space-y-3">
+                <div class="bg-white border-[3px] border-[#111111] rounded-xl overflow-hidden shadow-[4px_4px_0px_#111111] max-h-[60vh] overflow-y-auto flex justify-center">
+                    <img id="poster-preview-img" alt="MBTI 鉴定海报" class="w-full h-auto block" />
+                </div>
+                <p class="text-xs font-bold text-center text-neutral-700">
+                    手机微信/QQ 内可直接 <span class="bg-neon-yellow px-1 border border-[#111111] rounded">长按上方图片</span> 保存或转发给好友
+                </p>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button id="btn-download-poster" type="button" class="neo-btn bg-electric-red text-white py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm cursor-pointer">
+                        保存高清图片
+                    </button>
+                    <button id="btn-share-poster" type="button" class="neo-btn bg-acid-green text-[#111111] py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm cursor-pointer">
+                        分享到微信/QQ
+                    </button>
+                </div>
+                <button id="btn-modal-copy-link" type="button" class="neo-btn w-full bg-klein-blue text-white py-2.5 px-3 rounded-xl font-black text-xs sm:text-sm cursor-pointer">
+                    复制邀请链接直接发群聊
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- 轻提示 -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-xl bg-acid-green text-[#111111] border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] text-sm font-black opacity-0 pointer-events-none transition-all duration-200 z-50">
@@ -1495,6 +1627,7 @@
             viewHome.classList.add('hidden');
             viewResult.classList.add('hidden');
             viewQuiz.classList.remove('hidden');
+            saveProgress();
             renderQuestion();
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
@@ -1502,6 +1635,7 @@
         btnPrev.addEventListener('click', () => {
             if (isTransitioning || currentIndex === 0) return;
             currentIndex--;
+            saveProgress();
             renderQuestion();
         });
 
@@ -1653,6 +1787,7 @@
             if (isTransitioning) return;
             isTransitioning = true;
             answers[qId] = { val, weight };
+            saveProgress();
 
             quizOptionsContainer.querySelectorAll('.choice-card-a, .choice-card-b').forEach(c => {
                 c.classList.remove('selected', 'hovered');
@@ -1676,6 +1811,7 @@
             if (isTransitioning) return;
             isTransitioning = true;
             answers[qId] = { val, weight };
+            saveProgress();
 
             quizOptionsContainer.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
             quizOptionsContainer.querySelectorAll('.strength-btn').forEach(b => b.classList.remove('active'));
@@ -1775,6 +1911,20 @@
                     </div>
                 `;
             }).join('');
+
+            // 边界均衡型检测 + 一键对比隔壁类型
+            renderBorderlineNotice(baseType, dims);
+
+            // 保存最近一次完成报告到 localStorage
+            saveLastResult(selectedMode, answers, fullType);
+
+            // 渲染双人契合度 PK
+            const pkSel = document.getElementById('pk-friend-select');
+            const activeFriend = (pkSel && pkSel.value) || window.invitedFriendType || '';
+            if (activeFriend) {
+                if (pkSel) pkSel.value = activeFriend.slice(0, 4);
+                renderPKReport(fullType, activeFriend);
+            }
 
             // Step II 20 子维度 DNA 切片
             const dimGroups = [
@@ -1890,6 +2040,37 @@
                 </li>
             `).join('');
 
+            // 缓存当前结果用于生成高清晒图海报与二维码分享
+            const baseSiteUrl = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+                ? (window.location.origin + window.location.pathname)
+                : 'https://yadan0695.github.io/mbti-test/';
+            const shareUrl = `${baseSiteUrl}?from=${encodeURIComponent(fullType)}`;
+            window.currentResultData = {
+                fullType,
+                baseType,
+                archetype: profile.archetype,
+                atLabel: atInfo.label,
+                rarity: profile.rarity,
+                title: profile.title,
+                oneLiner: profile.oneLiner,
+                core: profile.core,
+                love: profile.love,
+                attract: profile.attract,
+                avoid: profile.avoid,
+                stack: profile.stack,
+                oopCount,
+                serial: document.getElementById('result-serial').textContent,
+                dims: dims.map(d => {
+                    const total = d.lc + d.rc || 1;
+                    const lp = Math.round((d.lc / total) * 100);
+                    return { ln: d.ln, rn: d.rn, lp, rp: 100 - lp, color: d.color, leftWin: lp >= (100 - lp) };
+                }),
+                shareUrl
+            };
+            const urlDisp = document.getElementById('share-url-display');
+            if (urlDisp) urlDisp.textContent = shareUrl;
+            renderInlineQR(shareUrl);
+
             // 生成两版分享文案
             window.shareShortText =
 `【MBTI 犀利解剖室 · 绝密鉴定】
@@ -1966,6 +2147,387 @@ ${EXTRA_STAB.GRIP[aGrip]}
             }
         }
 
+        // ============================================================
+        // 5. 二维码生成 + 原生 Canvas 高清晒图海报导出 + 分享
+        // ============================================================
+        function getShareUrl() {
+            if (window.currentResultData && window.currentResultData.shareUrl) {
+                return window.currentResultData.shareUrl;
+            }
+            if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                return window.location.origin + window.location.pathname;
+            }
+            return 'https://yadan0695.github.io/mbti-test/';
+        }
+
+        function drawQRToCanvas(ctx, url, x, y, size) {
+            // 白底衬框
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(x, y, size, size);
+            if (typeof qrcode !== 'function') {
+                ctx.fillStyle = '#111111';
+                ctx.font = 'bold 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('请复制链接', x + size / 2, y + size / 2 - 6);
+                ctx.fillText('访问测试', x + size / 2, y + size / 2 + 14);
+                ctx.textAlign = 'left';
+                return false;
+            }
+            try {
+                const qr = qrcode(0, 'M');
+                qr.addData(url);
+                qr.make();
+                const count = qr.getModuleCount();
+                const pad = Math.floor(size * 0.06);
+                const inner = size - pad * 2;
+                const cell = inner / count;
+                ctx.fillStyle = '#111111';
+                for (let r = 0; r < count; r++) {
+                    for (let c = 0; c < count; c++) {
+                        if (qr.isDark(r, c)) {
+                            ctx.fillRect(
+                                Math.floor(x + pad + c * cell),
+                                Math.floor(y + pad + r * cell),
+                                Math.ceil(cell),
+                                Math.ceil(cell)
+                            );
+                        }
+                    }
+                }
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function renderInlineQR(url) {
+            const c = document.getElementById('inline-qr-canvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            drawQRToCanvas(ctx, url, 0, 0, c.width);
+        }
+
+        function roundRectPath(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.arcTo(x + w, y, x + w, y + h, r);
+            ctx.arcTo(x + w, y + h, x, y + h, r);
+            ctx.arcTo(x, y + h, x, y, r);
+            ctx.arcTo(x, y, x + w, y, r);
+            ctx.closePath();
+        }
+
+        function neoBox(ctx, x, y, w, h, r, fill, shadowOffset = 8, strokeW = 5) {
+            ctx.fillStyle = '#111111';
+            roundRectPath(ctx, x + shadowOffset, y + shadowOffset, w, h, r);
+            ctx.fill();
+            ctx.fillStyle = fill;
+            roundRectPath(ctx, x, y, w, h, r);
+            ctx.fill();
+            ctx.lineWidth = strokeW;
+            ctx.strokeStyle = '#111111';
+            ctx.stroke();
+        }
+
+        function wrapText(ctx, text, x, y, maxWidth, lineHeight, maxLines = 10) {
+            const chars = Array.from(text || '');
+            let line = '';
+            let lines = [];
+            for (let i = 0; i < chars.length; i++) {
+                const test = line + chars[i];
+                if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+                    lines.push(line);
+                    line = chars[i];
+                    if (lines.length === maxLines - 1) {
+                        let rest = line + chars.slice(i + 1).join('');
+                        while (ctx.measureText(rest).width > maxWidth && rest.length > 0) {
+                            rest = rest.slice(0, -1);
+                        }
+                        if (rest.length < (chars.length - i)) rest = rest.slice(0, -1) + '…';
+                        lines.push(rest);
+                        line = '';
+                        break;
+                    }
+                } else {
+                    line = test;
+                }
+            }
+            if (line) lines.push(line);
+            lines.forEach((l, idx) => ctx.fillText(l, x, y + idx * lineHeight));
+            return y + lines.length * lineHeight;
+        }
+
+        function generatePosterDataURL() {
+            const d = window.currentResultData;
+            if (!d) return null;
+            const W = 1080;
+            const H = 1620;
+            const c = document.createElement('canvas');
+            c.width = W;
+            c.height = H;
+            const ctx = c.getContext('2d');
+            const font = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+
+            // 1. 米白网格底
+            ctx.fillStyle = '#F4F1EA';
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = 'rgba(17,17,17,0.06)';
+            ctx.lineWidth = 2;
+            for (let x = 0; x < W; x += 36) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+            for (let y = 0; y < H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+            // 2. 主卡片外框
+            const cardX = 48, cardY = 48, cardW = W - 96, cardH = H - 96;
+            neoBox(ctx, cardX, cardY, cardW, cardH, 28, '#FFFFFF', 12, 6);
+
+            // 顶部黑条
+            ctx.save();
+            roundRectPath(ctx, cardX, cardY, cardW, 74, 24);
+            ctx.clip();
+            ctx.fillStyle = '#111111';
+            ctx.fillRect(cardX, cardY, cardW, 74);
+            ctx.restore();
+            ctx.fillStyle = '#111111';
+            ctx.fillRect(cardX + 3, cardY + 46, cardW - 6, 30);
+
+            ctx.fillStyle = '#00E676';
+            ctx.beginPath(); ctx.arc(cardX + 42, cardY + 38, 9, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `900 22px ${font}`;
+            ctx.fillText('MBTI 犀利解剖室 · 绝密鉴定海报', cardX + 64, cardY + 46);
+            ctx.fillStyle = '#FFE600';
+            ctx.font = `800 20px monospace`;
+            ctx.textAlign = 'right';
+            ctx.fillText(d.serial, cardX + cardW - 34, cardY + 46);
+            ctx.textAlign = 'left';
+
+            const innerX = cardX + 46;
+            const innerW = cardW - 92;
+
+            // 3. 人格总览黄色大块
+            let y = cardY + 110;
+            neoBox(ctx, innerX, y, innerW, 250, 22, '#FFE600', 8, 5);
+            // 顶部小签
+            ctx.fillStyle = '#111111';
+            roundRectPath(ctx, innerX + 32, y + 28, 168, 34, 8); ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `900 18px ${font}`;
+            ctx.fillText('真实人格代码', innerX + 52, y + 51);
+
+            ctx.fillStyle = '#FFFFFF';
+            roundRectPath(ctx, innerX + 214, y + 28, 220, 34, 8); ctx.fill();
+            ctx.lineWidth = 3; ctx.strokeStyle = '#111111'; ctx.stroke();
+            ctx.fillStyle = '#111111';
+            ctx.font = `900 18px ${font}`;
+            ctx.fillText(`${d.archetype} · ${d.atLabel}`, innerX + 230, y + 51);
+
+            // 超大四字母+AT
+            ctx.fillStyle = '#111111';
+            ctx.font = `900 112px ${font}`;
+            ctx.fillText(d.fullType, innerX + 32, y + 178);
+
+            // 右侧红色称号块
+            const tbW = 360, tbH = 104, tbX = innerX + innerW - tbW - 30, tbY = y + 84;
+            neoBox(ctx, tbX, tbY, tbW, tbH, 16, '#FF2A5F', 6, 4);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `900 26px ${font}`;
+            wrapText(ctx, d.title, tbX + 22, tbY + 42, tbW - 44, 34, 2);
+
+            // 底部一句话
+            ctx.fillStyle = '#111111';
+            ctx.font = `800 22px ${font}`;
+            wrapText(ctx, d.oneLiner, innerX + 32, y + 224, innerW - 64, 30, 1);
+
+            // 4. 五维倾向条
+            y += 286;
+            neoBox(ctx, innerX, y, innerW, 290, 18, '#F4F1EA', 6, 4);
+            ctx.fillStyle = '#111111';
+            ctx.font = `900 22px ${font}`;
+            ctx.fillText('五维倾向解剖指数（含 A/T 情绪稳态）', innerX + 28, y + 40);
+            ctx.fillStyle = '#6B7280';
+            ctx.font = `700 18px monospace`;
+            ctx.textAlign = 'right';
+            ctx.fillText(`功能栈: ${d.stack.join('→')}`, innerX + innerW - 28, y + 40);
+            ctx.textAlign = 'left';
+
+            let by = y + 72;
+            d.dims.forEach(dm => {
+                ctx.font = `900 19px ${font}`;
+                ctx.fillStyle = dm.leftWin ? '#111111' : '#6B7280';
+                ctx.fillText(`${dm.ln} ${dm.lp}%`, innerX + 28, by);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = !dm.leftWin ? '#111111' : '#6B7280';
+                ctx.fillText(`${dm.rp}% ${dm.rn}`, innerX + innerW - 28, by);
+                ctx.textAlign = 'left';
+
+                const barX = innerX + 28, barY = by + 9, barW = innerW - 56, barH = 18;
+                ctx.fillStyle = '#FFFFFF';
+                roundRectPath(ctx, barX, barY, barW, barH, 9); ctx.fill();
+                ctx.save();
+                roundRectPath(ctx, barX, barY, barW, barH, 9); ctx.clip();
+                const lw = Math.round(barW * dm.lp / 100);
+                ctx.fillStyle = dm.leftWin ? dm.color : '#E5E7EB';
+                ctx.fillRect(barX, barY, lw, barH);
+                ctx.fillStyle = !dm.leftWin ? dm.color : '#E5E7EB';
+                ctx.fillRect(barX + lw, barY, barW - lw, barH);
+                ctx.fillStyle = '#111111';
+                ctx.fillRect(barX + lw - 2, barY, 4, barH);
+                ctx.restore();
+                ctx.lineWidth = 3; ctx.strokeStyle = '#111111';
+                roundRectPath(ctx, barX, barY, barW, barH, 9); ctx.stroke();
+
+                by += 44;
+            });
+
+            // 5. 核心底牌
+            y += 322;
+            neoBox(ctx, innerX, y, innerW, 185, 18, '#FFFFFF', 6, 4);
+            ctx.fillStyle = '#0047FF';
+            roundRectPath(ctx, innerX + 24, y + 20, 128, 32, 6); ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `900 18px ${font}`;
+            ctx.fillText('核心底牌', innerX + 50, y + 42);
+            ctx.fillStyle = '#111111';
+            ctx.font = `700 22px ${font}`;
+            wrapText(ctx, d.core, innerX + 24, y + 84, innerW - 48, 33, 3);
+
+            // 6. 恋爱致命死穴
+            y += 215;
+            neoBox(ctx, innerX, y, innerW, 185, 18, '#FFF0F3', 6, 4);
+            ctx.fillStyle = '#FF2A5F';
+            roundRectPath(ctx, innerX + 24, y + 20, 168, 32, 6); ctx.fill();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `900 18px ${font}`;
+            ctx.fillText('恋爱致命死穴', innerX + 44, y + 42);
+            ctx.fillStyle = '#111111';
+            ctx.font = `700 22px ${font}`;
+            wrapText(ctx, d.love, innerX + 24, y + 84, innerW - 48, 33, 3);
+
+            // 7. 宿命吸引 & 避雷警告
+            y += 215;
+            const halfW = (innerW - 22) / 2;
+            neoBox(ctx, innerX, y, halfW, 130, 16, '#E8FFF2', 5, 4);
+            ctx.fillStyle = '#00E676';
+            roundRectPath(ctx, innerX + 20, y + 16, 108, 28, 6); ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = '#111111'; ctx.stroke();
+            ctx.fillStyle = '#111111'; ctx.font = `900 16px ${font}`;
+            ctx.fillText('宿命吸引', innerX + 40, y + 36);
+            ctx.font = `700 19px ${font}`;
+            wrapText(ctx, d.attract, innerX + 20, y + 70, halfW - 40, 27, 2);
+
+            neoBox(ctx, innerX + halfW + 22, y, halfW, 130, 16, '#FFE8EE', 5, 4);
+            ctx.fillStyle = '#FF2A5F';
+            roundRectPath(ctx, innerX + halfW + 42, y + 16, 108, 28, 6); ctx.fill();
+            ctx.lineWidth = 2; ctx.strokeStyle = '#111111'; ctx.stroke();
+            ctx.fillStyle = '#FFFFFF'; ctx.font = `900 16px ${font}`;
+            ctx.fillText('绝对避雷', innerX + halfW + 62, y + 36);
+            ctx.fillStyle = '#111111'; ctx.font = `700 19px ${font}`;
+            wrapText(ctx, d.avoid, innerX + halfW + 42, y + 70, halfW - 40, 27, 2);
+
+            // 8. 底部二维码分享区
+            y += 164;
+            neoBox(ctx, innerX, y, innerW, 200, 20, '#111111', 6, 4);
+            const qrSize = 160;
+            const qrX = innerX + innerW - qrSize - 22;
+            const qrY = y + 20;
+            ctx.fillStyle = '#FFFFFF';
+            roundRectPath(ctx, qrX - 6, qrY - 6, qrSize + 12, qrSize + 12, 12); ctx.fill();
+            drawQRToCanvas(ctx, d.shareUrl, qrX, qrY, qrSize);
+
+            ctx.fillStyle = '#FFE600';
+            ctx.font = `900 28px ${font}`;
+            ctx.fillText('长按或扫码，测出你的真实底牌', innerX + 30, y + 66);
+            ctx.fillStyle = '#FFFFFF';
+            ctx.font = `700 20px ${font}`;
+            ctx.fillText(`STEP II 20子维度 · 荣格认知功能栈 · A/T 情绪稳态`, innerX + 30, y + 108);
+            ctx.fillStyle = '#00E676';
+            ctx.font = `700 19px monospace`;
+            ctx.fillText(d.shareUrl, innerX + 30, y + 150);
+
+            return c.toDataURL('image/png');
+        }
+
+        function dataURLToBlob(dataUrl) {
+            const parts = dataUrl.split(',');
+            const mime = parts[0].match(/:(.*?);/)[1];
+            const bstr = atob(parts[1]);
+            let n = bstr.length;
+            const u8 = new Uint8Array(n);
+            while (n--) u8[n] = bstr.charCodeAt(n);
+            return new Blob([u8], { type: mime });
+        }
+
+        const posterModal = document.getElementById('poster-modal');
+        const posterImg = document.getElementById('poster-preview-img');
+        let latestPosterDataUrl = null;
+
+        document.getElementById('btn-gen-poster').addEventListener('click', () => {
+            latestPosterDataUrl = generatePosterDataURL();
+            if (!latestPosterDataUrl) {
+                showToast('请先完成测试再生成海报');
+                return;
+            }
+            posterImg.src = latestPosterDataUrl;
+            posterModal.classList.remove('hidden');
+            posterModal.classList.add('flex');
+        });
+
+        document.getElementById('btn-close-modal').addEventListener('click', () => {
+            posterModal.classList.add('hidden');
+            posterModal.classList.remove('flex');
+        });
+        posterModal.addEventListener('click', (e) => {
+            if (e.target === posterModal) {
+                posterModal.classList.add('hidden');
+                posterModal.classList.remove('flex');
+            }
+        });
+
+        document.getElementById('btn-download-poster').addEventListener('click', () => {
+            if (!latestPosterDataUrl) return;
+            const a = document.createElement('a');
+            const code = (window.currentResultData && window.currentResultData.fullType) || 'MBTI';
+            a.href = latestPosterDataUrl;
+            a.download = `MBTI-${code}-poster.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            showToast('已开始保存海报，若在微信内请长按图片保存');
+        });
+
+        document.getElementById('btn-share-poster').addEventListener('click', async () => {
+            if (!latestPosterDataUrl) return;
+            const code = (window.currentResultData && window.currentResultData.fullType) || 'MBTI';
+            const url = getShareUrl();
+            const blob = dataURLToBlob(latestPosterDataUrl);
+            const file = new File([blob], `MBTI-${code}-poster.png`, { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                try {
+                    await navigator.share({
+                        files: [file],
+                        title: `我的 MBTI 解剖报告：${code}`,
+                        text: `我测出了 ${code}，你也来扫码测一下：${url}`
+                    });
+                    return;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+            }
+            // 不支持直接分享文件时的兜底提示
+            showToast('请长按上方海报图片，直接转发给微信或 QQ 好友');
+        });
+
+        const copyInvite = () => {
+            const code = (window.currentResultData && window.currentResultData.fullType) || '';
+            const url = getShareUrl();
+            const text = code
+                ? `我刚测出我的真实人格是 ${code}，快来扫码或点链接测测你的底牌：${url}`
+                : `来测测你的真实 MBTI 底牌：${url}`;
+            copyText(text, '已复制邀请链接！快去发微信/QQ 群');
+        };
+        document.getElementById('btn-copy-link').addEventListener('click', copyInvite);
+        document.getElementById('btn-modal-copy-link').addEventListener('click', copyInvite);
+
         btnCopyFull.addEventListener('click', () => copyText(window.shareFullText || '', '已复制完整解剖报告！'));
         btnCopyShort.addEventListener('click', () => copyText(window.shareShortText || '', '已复制精简晒图文案！'));
 
@@ -1979,6 +2541,307 @@ ${EXTRA_STAB.GRIP[aGrip]}
                 toast.classList.add('opacity-0', 'pointer-events-none');
             }, 2200);
         }
+        // ============================================================
+        // 6. 自动存档 + 好友 PK 双人契合度 + 边界对比 + PC 快捷键
+        // ============================================================
+        const STORAGE_PROGRESS = 'mbti_autopsy_progress_v2';
+        const STORAGE_LAST = 'mbti_autopsy_last_result_v2';
+
+        function saveProgress() {
+            try {
+                localStorage.setItem(STORAGE_PROGRESS, JSON.stringify({
+                    mode: selectedMode,
+                    currentIndex,
+                    answers,
+                    savedAt: Date.now()
+                }));
+            } catch (e) {}
+        }
+
+        function saveLastResult(mode, ans, fullType) {
+            try {
+                localStorage.setItem(STORAGE_LAST, JSON.stringify({
+                    mode,
+                    answers: ans,
+                    fullType,
+                    savedAt: Date.now()
+                }));
+                localStorage.removeItem(STORAGE_PROGRESS);
+            } catch (e) {}
+        }
+
+        function initHomeState() {
+            // 读取 URL ?from= 好友 PK 参数
+            const params = new URLSearchParams(window.location.search);
+            const rawFrom = (params.get('from') || '').toUpperCase().trim();
+            const matchFrom = rawFrom.match(/^([IE][NS][FT][JP])(-[AT])?$/);
+            if (matchFrom && PROFILES[matchFrom[1]]) {
+                window.invitedFriendType = rawFrom;
+                document.getElementById('home-pk-type').textContent = rawFrom;
+                document.getElementById('home-pk-banner').classList.remove('hidden');
+            }
+
+            // 检查 localStorage 进度与上次报告
+            let hasAny = false;
+            try {
+                const prog = JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || 'null');
+                const last = JSON.parse(localStorage.getItem(STORAGE_LAST) || 'null');
+                const resumeBtn = document.getElementById('btn-resume-quiz');
+                const lastBtn = document.getElementById('btn-view-last');
+                const clearBtn = document.getElementById('btn-clear-save');
+
+                if (prog && prog.answers && Object.keys(prog.answers).length > 0) {
+                    const total = prog.mode === 'quick' ? QUESTIONS.filter(q => q.quick).length : QUESTIONS.length;
+                    const idx = Math.min(prog.currentIndex || 0, total - 1);
+                    resumeBtn.textContent = `继续上次进度（第 ${idx + 1} / ${total} 题）`;
+                    resumeBtn.classList.remove('hidden');
+                    hasAny = true;
+                    resumeBtn.onclick = () => {
+                        setMode(prog.mode === 'quick' ? 'quick' : 'pro');
+                        activeQuestions = selectedMode === 'pro' ? QUESTIONS : QUESTIONS.filter(q => q.quick);
+                        answers = prog.answers || {};
+                        currentIndex = Math.min(prog.currentIndex || 0, activeQuestions.length - 1);
+                        quizTotalNum.textContent = activeQuestions.length;
+                        viewHome.classList.add('hidden');
+                        viewResult.classList.add('hidden');
+                        viewQuiz.classList.remove('hidden');
+                        renderQuestion();
+                    };
+                }
+                if (last && last.answers && last.fullType) {
+                    lastBtn.textContent = `查看上次报告（${last.fullType}）`;
+                    lastBtn.classList.remove('hidden');
+                    hasAny = true;
+                    lastBtn.onclick = () => {
+                        setMode(last.mode === 'quick' ? 'quick' : 'pro');
+                        activeQuestions = selectedMode === 'pro' ? QUESTIONS : QUESTIONS.filter(q => q.quick);
+                        answers = last.answers || {};
+                        viewHome.classList.add('hidden');
+                        showResult();
+                    };
+                }
+                if (hasAny) {
+                    clearBtn.classList.remove('hidden');
+                    document.getElementById('home-resume-bar').classList.remove('hidden');
+                    clearBtn.onclick = () => {
+                        localStorage.removeItem(STORAGE_PROGRESS);
+                        localStorage.removeItem(STORAGE_LAST);
+                        document.getElementById('home-resume-bar').classList.add('hidden');
+                        showToast('已清除本地存档');
+                    };
+                }
+            } catch (e) {}
+        }
+
+        // --- 边界均衡型检测 & 隔壁类型对比弹窗 ---
+        function renderBorderlineNotice(baseType, dims) {
+            const box = document.getElementById('borderline-box');
+            if (!box) return;
+            const posMap = { I: 0, E: 0, N: 1, S: 1, F: 2, T: 2, J: 3, P: 3 };
+            const near = dims.slice(0, 4).filter(d => Math.abs(d.lc - d.rc) <= 2 || Math.max(d.lp, d.rp) <= 57);
+            if (near.length === 0) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            const btns = near.map(d => {
+                const pos = posMap[d.l];
+                const cur = baseType[pos];
+                const alt = cur === d.l ? d.r : d.l;
+                const altType = baseType.slice(0, pos) + alt + baseType.slice(pos + 1);
+                return `<button type="button" data-alt="${altType}" class="btn-compare-alt neo-badge bg-neon-yellow hover:bg-[#FFE600] text-[#111111] px-3 py-1 rounded-md text-xs font-black cursor-pointer">一键对比隔壁：${altType}</button>`;
+            }).join('');
+
+            const labels = near.map(d => `${d.l}/${d.r}（${Math.round((d.lc / (d.lc + d.rc || 1)) * 100)}% vs ${100 - Math.round((d.lc / (d.lc + d.rc || 1)) * 100)}%）`).join('、');
+            box.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 bg-white border-2 border-[#111111] rounded-lg p-3">
+                    <div class="text-xs font-bold text-[#111111] leading-relaxed">
+                        <span class="bg-cyber-purple text-white px-1.5 py-0.5 rounded font-black mr-1">边界均衡提示</span>
+                        你在 <strong>${labels}</strong> 上得分非常接近，平时可能会同时表现出两种类型的特质。
+                    </div>
+                    <div class="flex flex-wrap gap-2 flex-shrink-0">${btns}</div>
+                </div>
+            `;
+            box.classList.remove('hidden');
+            box.querySelectorAll('.btn-compare-alt').forEach(b => {
+                b.addEventListener('click', () => openCompareModal(baseType, b.dataset.alt));
+            });
+        }
+
+        function openCompareModal(t1, t2) {
+            const p1 = PROFILES[t1], p2 = PROFILES[t2];
+            if (!p1 || !p2) return;
+            document.getElementById('compare-modal-title').textContent = `边界类型对比：${t1} vs ${t2}`;
+            document.getElementById('compare-modal-body').innerHTML = `
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="bg-white border-[3px] border-[#111111] rounded-xl p-3.5 shadow-[3px_3px_0px_#111111]">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-2xl font-black text-klein-blue">${t1}</span>
+                            <span class="text-[10px] font-black bg-neon-yellow border border-[#111111] px-1.5 py-0.5 rounded">${p1.archetype}</span>
+                        </div>
+                        <div class="text-xs font-black text-[#111111] mb-2">${p1.title}</div>
+                        <div class="text-[11px] font-mono font-bold text-neutral-600 mb-2">功能栈：${p1.stack.join(' → ')}</div>
+                        <p class="text-xs font-semibold text-neutral-800 leading-relaxed mb-2"><strong>内核：</strong>${p1.core}</p>
+                        <p class="text-xs font-semibold text-neutral-800 leading-relaxed mb-2"><strong>恋爱死穴：</strong>${p1.love}</p>
+                        <p class="text-xs font-semibold text-neutral-800 leading-relaxed"><strong>天赋赛道：</strong>${p1.workStrength}</p>
+                    </div>
+                    <div class="bg-white border-[3px] border-[#111111] rounded-xl p-3.5 shadow-[3px_3px_0px_#111111]">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-2xl font-black text-electric-red">${t2}</span>
+                            <span class="text-[10px] font-black bg-acid-green border border-[#111111] px-1.5 py-0.5 rounded">${p2.archetype}</span>
+                        </div>
+                        <div class="text-xs font-black text-[#111111] mb-2">${p2.title}</div>
+                        <div class="text-[11px] font-mono font-bold text-neutral-600 mb-2">功能栈：${p2.stack.join(' → ')}</div>
+                        <p class="text-xs font-semibold text-neutral-800 leading-relaxed mb-2"><strong>内核：</strong>${p2.core}</p>
+                        <p class="text-xs font-semibold text-neutral-800 leading-relaxed mb-2"><strong>恋爱死穴：</strong>${p2.love}</p>
+                        <p class="text-xs font-semibold text-neutral-800 leading-relaxed"><strong>天赋赛道：</strong>${p2.workStrength}</p>
+                    </div>
+                </div>
+                <div class="bg-[#FFFBE0] border-2 border-[#111111] rounded-lg p-3 text-xs font-bold text-[#111111] leading-relaxed">
+                    怎么分辨自己更偏向哪边？不要看“理想中的你”，看<strong>高压、疲惫、没人管时</strong>你本能自动切换出的第一反应（尤其是<strong>主导功能</strong>：${t1} 是 ${p1.stack[0]}，${t2} 是 ${p2.stack[0]}）。
+                </div>
+            `;
+            const cm = document.getElementById('compare-modal');
+            cm.classList.remove('hidden');
+            cm.classList.add('flex');
+        }
+        document.getElementById('btn-close-compare').addEventListener('click', () => {
+            const cm = document.getElementById('compare-modal');
+            cm.classList.add('hidden');
+            cm.classList.remove('flex');
+        });
+        document.getElementById('compare-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'compare-modal') {
+                e.target.classList.add('hidden');
+                e.target.classList.remove('flex');
+            }
+        });
+
+        // --- 双人契合度 PK 引擎 ---
+        function calcCompatibility(myFull, friendFull) {
+            const a = myFull.slice(0, 4);
+            const b = friendFull.slice(0, 4);
+            const pA = PROFILES[a], pB = PROFILES[b];
+            const sameEI = a[0] === b[0];
+            const sameSN = a[1] === b[1];
+            const sameTF = a[2] === b[2];
+            const sameJP = a[3] === b[3];
+
+            // 经典认知功能互补 + 信息频道匹配算法
+            let score = 70;
+            if (sameSN) score += 12;          // 同是 N 或 S，聊天频道最合
+            if (!sameEI) score += 6;          // E/I 互补带节奏
+            if (!sameTF) score += 4;          // T/F 互补长远加分，但需磨合
+            if (sameTF && a[2] === 'F') score += 6;
+            if (!sameJP) score += 5;          // J/P 互补有张力
+            if (a === b) score = 84;
+            // 黄金CP微调（如 INFJ-ENTP, INTJ-ENFP, ISFJ-ESTP, ISTJ-ESFP）
+            const goldPairs = new Set([
+                'INFJ-ENTP','INFJ-ENFP','INTJ-ENFP','INTJ-ENTP',
+                'INFP-ENFJ','INFP-ENTJ','INTP-ENTJ','INTP-ENFJ',
+                'ISFJ-ESTP','ISFJ-ESFP','ISTJ-ESFP','ISTJ-ENFP',
+                'ISFP-ENFJ','ISFP-ESFJ','ISTP-ESFJ','ISTP-ESTJ'
+            ]);
+            if (goldPairs.has(`${a}-${b}`) || goldPairs.has(`${b}-${a}`)) score = Math.max(score, 93);
+            score = Math.min(98, Math.max(58, score));
+
+            const vibe = score >= 90 ? '宿命级高能CP · 互为解药'
+                : (score >= 82 ? '同频共振搭档 · 越处越上头'
+                : (score >= 74 ? '张力互补组合 · 磨合出真香'
+                : '反差剧烈组合 · 需要高情商翻译'));
+
+            const strengths = [];
+            if (sameSN) strengths.push(a[1] === 'N' ? '都是 N 人：脑洞和潜台词秒懂，聊深夜话题能直接聊通宵。' : '都是 S 人：务实接地气，吃喝玩乐和生活细节极其合拍。');
+            else strengths.push('S × N 互补：一个仰望星空找方向，一个脚踏实地兜底线，搭配好能互补短板。');
+            if (!sameEI) strengths.push('E × I 互补：一个负责点燃局、破冰带氛围，一个负责稳住节奏、提供深度倾听。');
+            else strengths.push(a[0] === 'I' ? '都是 I 人：彼此懂独处充电的重要性，待在一起不说话也不尴尬。' : '都是 E 人：行动力和热闹指数双倍叠加，永远不愁没局玩。');
+
+            const frictions = [];
+            if (!sameTF) frictions.push('T × F 雷区：吵架时 T 想讲逻辑解决问题，F 想先被安抚情绪——记得先给情绪再谈方案。');
+            if (!sameSN) frictions.push('S × N 雷区：N 容易嫌 S 不够懂潜台词，S 容易嫌 N 想太多太飘。');
+            if (!sameJP) frictions.push('J × P 雷区：J 喜欢提前排满确定感，P 喜欢随性留白——提前约定“哪几件事按计划，哪几件事随缘”。');
+            if (frictions.length === 0) frictions.push(`同类型（${a} × ${b}）最大暗礁：容易把彼此共同的盲区和死循环放大两倍。`);
+
+            const advice = (pA && pB && pA.avoid.includes(b)) || (pA && pB && pB.avoid.includes(a))
+                ? '你们属于“高吸引力但也高消耗”的组合，建立清晰的边界感比甜言蜜语更重要。'
+                : `记住对方最核心的驱动方式：${a} 主导 ${pA.stack[0]}，${b} 主导 ${pB.stack[0]}，少用自己的尺子强行量对方。`;
+
+            return { score, vibe, strengths, frictions, advice };
+        }
+
+        function renderPKReport(myFull, friendFull) {
+            const box = document.getElementById('pk-content');
+            if (!box || !friendFull) return;
+            const res = calcCompatibility(myFull, friendFull);
+            box.innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b-2 border-dashed border-neutral-300">
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="bg-klein-blue text-white px-2 py-0.5 rounded border border-[#111111] text-sm font-black font-mono">${myFull}</span>
+                        <span class="text-base font-black text-electric-red">×</span>
+                        <span class="bg-neon-yellow text-[#111111] px-2 py-0.5 rounded border border-[#111111] text-sm font-black font-mono">${friendFull}</span>
+                    </div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-xs font-bold text-neutral-500">契合度</span>
+                        <span class="text-3xl font-black text-electric-red leading-none">${res.score}%</span>
+                    </div>
+                </div>
+                <div class="inline-block bg-acid-green border border-[#111111] px-2.5 py-0.5 rounded text-xs font-black mb-2.5">${res.vibe}</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm mb-2.5">
+                    <div class="bg-[#E8FFF2] border border-[#111111] rounded-lg p-2.5">
+                        <div class="font-black text-[#111111] mb-1">来电亮点</div>
+                        ${res.strengths.map(s => `<p class="mb-1 last:mb-0">${s}</p>`).join('')}
+                    </div>
+                    <div class="bg-[#FFF0F3] border border-[#111111] rounded-lg p-2.5">
+                        <div class="font-black text-electric-red mb-1">磨合雷区</div>
+                        ${res.frictions.map(f => `<p class="mb-1 last:mb-0">${f}</p>`).join('')}
+                    </div>
+                </div>
+                <p class="text-xs font-bold text-neutral-700 bg-[#FFFBE0] border border-[#111111] rounded-lg p-2.5">${res.advice}</p>
+            `;
+        }
+
+        document.getElementById('pk-friend-select').addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (val && window.currentResultData) {
+                renderPKReport(window.currentResultData.fullType, val);
+            }
+        });
+
+        // --- PC 端键盘快捷键 ---
+        document.addEventListener('keydown', (e) => {
+            if (viewQuiz.classList.contains('hidden') || isTransitioning) return;
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA')) return;
+
+            const key = e.key.toLowerCase();
+            if (key === 'arrowleft' || key === 'backspace') {
+                if (currentIndex > 0) {
+                    e.preventDefault();
+                    currentIndex--;
+                    saveProgress();
+                    renderQuestion();
+                }
+                return;
+            }
+            const q = activeQuestions[currentIndex];
+            if (!q) return;
+
+            if (q.options.length === 2) {
+                const map = { '1': 0, '2': 1, '3': 2, '4': 3 };
+                if (key in map) {
+                    const specBtns = quizOptionsContainer.querySelectorAll('.spectrum-btn');
+                    if (specBtns[map[key]]) specBtns[map[key]].click();
+                }
+            } else {
+                const map = { '1': 0, '2': 1, '3': 2, '4': 3, 'a': 0, 'b': 1, 'c': 2, 'd': 3 };
+                if (key in map) {
+                    const optBtns = quizOptionsContainer.querySelectorAll('.option-btn');
+                    if (optBtns[map[key]]) optBtns[map[key]].click();
+                }
+            }
+        });
+
+        // 页面启动时初始化存档与好友 PK 横幅
+        initHomeState();
     </script>
 </body>
 </html>
