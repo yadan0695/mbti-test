@@ -3,10 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MBTI 犀利解剖室</title>
-    <!-- 引入 Tailwind CSS -->
+    <title>MBTI 犀利解剖室 · 专业深度版</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- 引入 Inter 字体 -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
     <style>
         /* ==========================================
@@ -20,6 +18,8 @@
             --neon-yellow: #FFE600;
             --klein-blue: #0047FF;
             --acid-green: #00E676;
+            --cyber-purple: #8B5CF6;
+            --neo-orange: #FF6B00;
         }
 
         body {
@@ -27,15 +27,13 @@
             color: var(--ink-black);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
             overflow-x: hidden;
-            /* 微弱档案室网格纹理 */
             background-image:
-                linear-gradient(rgba(17, 17, 17, 0.06) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(17, 17, 17, 0.06) 1px, transparent 1px);
+                linear-gradient(rgba(17, 17, 17, 0.055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
             background-size: 28px 28px;
             min-height: 100vh;
         }
 
-        /* 粗黑边框 + 硬朗立体阴影 */
         .neo-card {
             background-color: var(--neo-white);
             border: 3px solid var(--ink-black);
@@ -58,7 +56,6 @@
             box-shadow: 3px 3px 0px var(--ink-black);
         }
 
-        /* 按钮干脆按压动效 */
         .neo-btn {
             border: 3px solid var(--ink-black);
             box-shadow: 5px 5px 0px var(--ink-black);
@@ -75,7 +72,22 @@
             box-shadow: 1px 1px 0px var(--ink-black);
         }
 
-        /* 选项卡片位移与撞色翻转 */
+        .mode-card {
+            border: 3px solid var(--ink-black);
+            box-shadow: 4px 4px 0px var(--ink-black);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+            cursor: pointer;
+        }
+        .mode-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0px var(--ink-black);
+        }
+        .mode-card.active {
+            background-color: var(--neon-yellow);
+            transform: translate(-1px, -1px);
+            box-shadow: 6px 6px 0px var(--ink-black);
+        }
+
         .option-btn {
             background-color: #FFFFFF;
             border: 3px solid var(--ink-black);
@@ -101,234 +113,407 @@
             color: var(--ink-black);
         }
 
-        .option-btn.selected .option-text {
+        .option-btn.selected .option-text,
+        .option-btn.selected .option-sub {
             color: #FFFFFF;
         }
 
-        /* 卡片切换动画 */
+        .strength-btn {
+            border: 2.5px solid var(--ink-black);
+            box-shadow: 2px 2px 0px var(--ink-black);
+            transition: all 0.1s ease;
+        }
+        .strength-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 3px 3px 0px var(--ink-black);
+        }
+        .strength-btn.active {
+            background-color: #111111;
+            color: #FFE600;
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px var(--ink-black);
+        }
+
         .pop-in {
-            animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         @keyframes popIn {
-            from {
-                opacity: 0;
-                transform: translateY(14px) scale(0.985);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
+            from { opacity: 0; transform: translateY(14px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
         }
 
-        /* 进度条平滑过渡 */
         .progress-fill {
-            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        /* 高饱和色块类 */
         .bg-electric-red { background-color: var(--electric-red); }
         .bg-neon-yellow { background-color: var(--neon-yellow); }
         .bg-klein-blue { background-color: var(--klein-blue); }
         .bg-acid-green { background-color: var(--acid-green); }
+        .bg-cyber-purple { background-color: var(--cyber-purple); }
+        .bg-neo-orange { background-color: var(--neo-orange); }
 
-        /* 倾斜标签效果 */
         .tilt-left { transform: rotate(-1.5deg); }
         .tilt-right { transform: rotate(1.5deg); }
+
+        /* 结果页锚点快捷导航 */
+        .tab-chip {
+            border: 2px solid #111111;
+            transition: all 0.12s ease;
+        }
+        .tab-chip:hover {
+            background-color: var(--neon-yellow);
+            transform: translateY(-1px);
+        }
     </style>
 </head>
-<body class="flex flex-col items-center justify-center p-4 sm:p-6 md:p-8 antialiased">
+<body class="flex flex-col items-center justify-center p-3 sm:p-6 md:p-8 antialiased">
 
-    <!-- 主容器 -->
-    <main class="w-full max-w-2xl mx-auto">
+    <main class="w-full max-w-3xl mx-auto">
 
         <!-- ================= 1. 首页 ================= -->
         <section id="view-home" class="pop-in">
             <div class="neo-card-lg rounded-2xl p-6 sm:p-10 text-center relative overflow-hidden">
-                <!-- 顶部赛博档案斜标 -->
-                <div class="flex flex-wrap items-center justify-center gap-2 mb-7">
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
                     <span class="neo-badge bg-neon-yellow text-[#111111] px-3 py-1 rounded-md text-xs font-black tracking-widest uppercase tilt-left">
-                        FILE // CONFIDENTIAL
+                        FILE // STEP II + COGNITIVE
                     </span>
                     <span class="neo-badge bg-klein-blue text-white px-3 py-1 rounded-md text-xs font-black tracking-widest uppercase tilt-right">
-                        绝密人格解剖档案
+                        专业深度人格解剖档案
                     </span>
                 </div>
 
-                <!-- 大标题 -->
                 <h1 class="text-4xl sm:text-6xl font-black tracking-tight text-[#111111] mb-4 leading-none">
                     MBTI
                     <span class="inline-block bg-electric-red text-white px-3 py-1 rounded-lg border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] tilt-left mx-1">犀利</span>
                     解剖室
                 </h1>
 
-                <!-- 副标题 -->
-                <p class="text-base sm:text-lg font-bold text-[#111111] max-w-md mx-auto leading-relaxed mt-6 mb-8">
-                    撕下温柔面具，直击恋爱与亲密关系死穴。
-                    <span class="block text-sm font-semibold text-neutral-600 mt-2">
-                        30道直击本能的拷问 · 16种人格底牌切片
-                    </span>
+                <p class="text-base sm:text-lg font-bold text-[#111111] max-w-xl mx-auto leading-relaxed mt-5 mb-7">
+                    融合 <span class="bg-neon-yellow px-1.5 border border-[#111111] rounded">MBTI Step II · 20子维度</span>、<span class="bg-acid-green px-1.5 border border-[#111111] rounded">荣格八维功能栈</span> 与 <span class="bg-electric-red text-white px-1.5 border border-[#111111] rounded">A/T 情绪稳态</span>，不灌鸡汤，直击表象与内核的反差。
                 </p>
 
-                <!-- 撞色数据看板 -->
-                <div class="grid grid-cols-3 gap-3 mb-9 max-w-md mx-auto">
-                    <div class="neo-badge bg-neon-yellow rounded-xl p-3">
-                        <div class="text-xl font-black text-[#111111]">30</div>
-                        <div class="text-[11px] font-bold text-[#111111]">极速单题</div>
+                <!-- 模式选择 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8 text-left max-w-xl mx-auto">
+                    <div id="mode-pro" class="mode-card active bg-white rounded-xl p-4" role="button" tabindex="0">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-black text-base text-[#111111]">深度专业版 · 60题</span>
+                            <span class="text-[10px] font-black bg-electric-red text-white px-2 py-0.5 rounded border border-[#111111]">推荐</span>
+                        </div>
+                        <p class="text-xs font-semibold text-neutral-700 leading-relaxed">
+                            约 5 分钟 · 含 20 个 Step II 子维度 DNA 切片 + 反常规特质标注 + A/T 变体 + 12 道死穴与高压应激校准题。
+                        </p>
                     </div>
-                    <div class="neo-badge bg-acid-green rounded-xl p-3">
-                        <div class="text-xl font-black text-[#111111]">0%</div>
-                        <div class="text-[11px] font-bold text-[#111111]">鸡汤美化</div>
-                    </div>
-                    <div class="neo-badge bg-electric-red text-white rounded-xl p-3">
-                        <div class="text-xl font-black">高能</div>
-                        <div class="text-[11px] font-bold">死穴补刀</div>
+                    <div id="mode-quick" class="mode-card bg-white rounded-xl p-4" role="button" tabindex="0">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="font-black text-base text-[#111111]">极速摸底版 · 32题</span>
+                            <span class="text-[10px] font-black bg-[#111111] text-white px-2 py-0.5 rounded">快测</span>
+                        </div>
+                        <p class="text-xs font-semibold text-neutral-700 leading-relaxed">
+                            约 2.5 分钟 · 精准锁定四字母 + A/T 倾向 + 核心恋爱死穴，生成同样完整的深度解剖报告。
+                        </p>
                     </div>
                 </div>
 
-                <!-- 开始按钮 -->
+                <!-- 报告亮点看板 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-8 max-w-xl mx-auto">
+                    <div class="neo-badge bg-neon-yellow rounded-xl p-2.5">
+                        <div class="text-lg font-black text-[#111111]">20</div>
+                        <div class="text-[11px] font-bold text-[#111111]">Step II 子维度</div>
+                    </div>
+                    <div class="neo-badge bg-acid-green rounded-xl p-2.5">
+                        <div class="text-lg font-black text-[#111111]">4层</div>
+                        <div class="text-[11px] font-bold text-[#111111]">荣格认知功能栈</div>
+                    </div>
+                    <div class="neo-badge bg-klein-blue text-white rounded-xl p-2.5">
+                        <div class="text-lg font-black">10大</div>
+                        <div class="text-[11px] font-bold">全维度深度切片</div>
+                    </div>
+                    <div class="neo-badge bg-electric-red text-white rounded-xl p-2.5">
+                        <div class="text-lg font-black">A / T</div>
+                        <div class="text-[11px] font-bold">情绪稳态校准</div>
+                    </div>
+                </div>
+
                 <button id="btn-start" type="button" class="neo-btn bg-electric-red text-white w-full sm:w-auto px-12 py-4 rounded-xl font-black text-lg tracking-wider cursor-pointer">
-                    开始解剖 →
+                    开始深度解剖 →
                 </button>
+                <p class="text-[11px] font-bold text-neutral-500 mt-4">
+                    声明：本测试基于 MBTI Step II 子维度框架与荣格认知功能理论设计，仅供自我探索与娱乐参考，非官方 MBTI® 认证报告。
+                </p>
             </div>
         </section>
 
         <!-- ================= 2. 答题页 ================= -->
-        <section id="view-quiz" class="hidden">
-            <!-- 顶部进度条与动态文案 -->
+        <section id="view-quiz" class="hidden max-w-2xl mx-auto">
             <div class="mb-5">
                 <div class="flex items-center justify-between gap-2 mb-2.5">
                     <span id="quiz-stage-text" class="neo-badge bg-neon-yellow text-[#111111] px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide">
-                        热身中，别装，凭直觉选
+                        阶段一 · 能量与社交防线
                     </span>
                     <span class="neo-badge bg-white text-[#111111] px-2.5 py-1 rounded-md text-xs font-black font-mono">
-                        <span id="quiz-current-num" class="text-[#FF2A5F]">1</span> / 30
+                        <span id="quiz-current-num" class="text-[#FF2A5F]">1</span> / <span id="quiz-total-num">60</span>
                     </span>
                 </div>
                 <div class="w-full h-4 bg-white border-[3px] border-[#111111] rounded-full overflow-hidden shadow-[3px_3px_0px_#111111]">
-                    <div id="quiz-progress-bar" class="h-full bg-electric-red progress-fill" style="width: 3.33%;"></div>
+                    <div id="quiz-progress-bar" class="h-full bg-electric-red progress-fill" style="width: 2%;"></div>
                 </div>
             </div>
 
-            <!-- 单题卡片 -->
             <div id="quiz-card" class="neo-card rounded-2xl p-5 sm:p-8 pop-in">
-                <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <span id="quiz-dimension-tag" class="neo-badge bg-klein-blue text-white text-xs font-black tracking-wider px-3 py-1 rounded-md uppercase">
-                        第一部分 · 能量与防线
+                        E vs I · 主动破冰 vs 被动接球
                     </span>
-                    <span class="text-xs font-bold text-neutral-500">凭第一直觉作答</span>
+                    <span id="quiz-hint-text" class="text-xs font-bold text-neutral-500">选「更符合你本能」的一项</span>
                 </div>
 
-                <h2 id="quiz-question-text" class="text-lg sm:text-2xl font-black text-[#111111] leading-snug mb-6">
+                <h2 id="quiz-question-text" class="text-lg sm:text-xl font-black text-[#111111] leading-snug mb-5">
                     题目加载中...
                 </h2>
 
                 <!-- 选项容器 -->
-                <div id="quiz-options-container" class="flex flex-col gap-3.5">
-                    <!-- JS 动态生成选项 -->
-                </div>
+                <div id="quiz-options-container" class="flex flex-col gap-3"></div>
 
-                <!-- 底部返回上一题 -->
-                <div class="mt-7 pt-4 border-t-[3px] border-[#111111] flex items-center justify-between">
+                <!-- 底部导航 -->
+                <div class="mt-6 pt-4 border-t-[3px] border-[#111111] flex items-center justify-between gap-2">
                     <button id="btn-prev" type="button" class="neo-badge bg-white hover:bg-[#FFE600] text-[#111111] text-xs sm:text-sm font-black px-4 py-2 rounded-lg transition-colors disabled:opacity-35 disabled:pointer-events-none cursor-pointer">
                         ← 上一题
                     </button>
-                    <span class="text-[11px] font-black font-mono text-neutral-500 tracking-wider">CASE_FILE // ANALYZING</span>
+                    <button id="btn-back-home" type="button" class="text-xs font-bold text-neutral-500 hover:text-[#111111] underline cursor-pointer">
+                        切换模式 / 回首页
+                    </button>
+                    <span id="quiz-code-tag" class="text-[11px] font-black font-mono text-neutral-500 tracking-wider hidden sm:inline">FACET // SCAN</span>
                 </div>
             </div>
         </section>
 
-        <!-- ================= 3. 结果页（晒图传播海报） ================= -->
+        <!-- ================= 3. 结果页（全维度专业深度解剖报告） ================= -->
         <section id="view-result" class="hidden pop-in">
             <div id="report-card" class="neo-card-lg rounded-2xl overflow-hidden">
-                <!-- 顶部海报撞色横幅 -->
-                <div class="bg-[#111111] text-white px-5 sm:px-8 py-3 flex items-center justify-between border-b-[3px] border-[#111111]">
+                <!-- 顶部档案条 -->
+                <div class="bg-[#111111] text-white px-5 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2 border-b-[3px] border-[#111111]">
                     <div class="flex items-center gap-2">
                         <span class="w-2.5 h-2.5 rounded-full bg-acid-green inline-block"></span>
-                        <span class="text-xs font-black tracking-widest uppercase font-mono">AUTOPSY REPORT · 绝密鉴定海报</span>
+                        <span class="text-xs font-black tracking-widest uppercase font-mono">DEEP AUTOPSY REPORT · 绝密全维度解剖档案</span>
                     </div>
-                    <span id="result-serial" class="text-xs font-mono font-bold text-[#FFE600]">FILE #INFJ-0000</span>
+                    <span id="result-serial" class="text-xs font-mono font-bold text-[#FFE600]">FILE #INFJ-T-0000</span>
                 </div>
 
-                <div class="p-5 sm:p-8">
-                    <!-- 大号粗体四字母人格徽章 + 撞色底条 -->
-                    <div class="bg-neon-yellow border-[3px] border-[#111111] shadow-[5px_5px_0px_#111111] rounded-2xl p-5 sm:p-6 mb-7 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <div>
-                            <div class="inline-block bg-[#111111] text-white text-[11px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded mb-2">
-                                真实人格代码
+                <div class="p-5 sm:p-8 space-y-6">
+                    <!-- ① 总览徽章 -->
+                    <div class="bg-neon-yellow border-[3px] border-[#111111] shadow-[5px_5px_0px_#111111] rounded-2xl p-5 sm:p-6">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <div>
+                                <div class="flex flex-wrap items-center gap-2 mb-2">
+                                    <span class="inline-block bg-[#111111] text-white text-[11px] font-black tracking-widest uppercase px-2.5 py-0.5 rounded">
+                                        真实人格代码
+                                    </span>
+                                    <span id="result-rarity" class="inline-block bg-white text-[#111111] border-2 border-[#111111] text-[11px] font-black px-2 py-0.5 rounded">
+                                        人群参考占比 ~1.5%
+                                    </span>
+                                    <span id="result-mode-badge" class="inline-block bg-acid-green text-[#111111] border-2 border-[#111111] text-[11px] font-black px-2 py-0.5 rounded">
+                                        深度版 · 60题
+                                    </span>
+                                </div>
+                                <div class="flex items-baseline gap-2.5 flex-wrap">
+                                    <span id="result-type" class="text-5xl sm:text-7xl font-black tracking-tighter text-[#111111] leading-none">
+                                        INFJ-T
+                                    </span>
+                                    <span id="result-archetype" class="text-sm sm:text-base font-black text-[#111111] bg-white px-2.5 py-0.5 border-2 border-[#111111] rounded-md">
+                                        提倡者 · 敏感进取型
+                                    </span>
+                                </div>
                             </div>
-                            <div id="result-type" class="text-6xl sm:text-7xl font-black tracking-tighter text-[#111111] leading-none">
-                                INFJ
+                            <div class="sm:text-right sm:max-w-[260px]">
+                                <div class="inline-block bg-electric-red text-white border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl px-4 py-2.5 text-sm sm:text-base font-black leading-snug tilt-right">
+                                    <span id="result-title">披着天使外衣的清醒悲观主义者</span>
+                                </div>
                             </div>
                         </div>
-                        <div class="sm:text-right">
-                            <div class="inline-block bg-electric-red text-white border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl px-4 py-2.5 text-sm sm:text-base font-black leading-snug tilt-right">
-                                <span id="result-title">披着天使外衣的清醒悲观主义者</span>
+                        <p id="result-one-liner" class="mt-4 pt-3 border-t-2 border-[#111111] text-sm sm:text-base font-bold text-[#111111] leading-relaxed"></p>
+                    </div>
+
+                    <!-- 快捷跳转标签 -->
+                    <div class="flex flex-wrap gap-2">
+                        <a href="#sec-dims" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">五维指数</a>
+                        <a href="#sec-facets" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">20子维度</a>
+                        <a href="#sec-stack" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">认知功能栈</a>
+                        <a href="#sec-core" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">表象与内核</a>
+                        <a href="#sec-love" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">恋爱死穴</a>
+                        <a href="#sec-work" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">职场与搞钱</a>
+                        <a href="#sec-stress" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">黑化与压力</a>
+                        <a href="#sec-social" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">社交边界</a>
+                        <a href="#sec-growth" class="tab-chip bg-white text-xs font-black px-2.5 py-1 rounded-md">破局处方</a>
+                    </div>
+
+                    <!-- ② 五维倾向解剖进度条 -->
+                    <div id="sec-dims" class="bg-[#F4F1EA] border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                            <span class="text-xs font-black tracking-widest uppercase text-[#111111]">01 · 五维倾向解剖指数（含 A/T 情绪稳态）</span>
+                            <span class="text-[11px] font-bold text-neutral-600 font-mono">WEIGHTED SPECTRUM</span>
+                        </div>
+                        <div id="dimension-bars" class="space-y-4"></div>
+                    </div>
+
+                    <!-- ③ MBTI Step II · 20 子维度 DNA 切片（深度版完整展示） -->
+                    <div id="sec-facets" class="neo-box bg-white rounded-xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <span class="inline-block bg-cyber-purple text-white border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md">
+                                02 · Step II 20子维度 DNA 切片
+                            </span>
+                            <span id="facet-oop-count" class="text-[11px] font-black bg-neon-yellow border-2 border-[#111111] px-2 py-0.5 rounded">
+                                发现 0 项反常规特质
+                            </span>
+                        </div>
+                        <p id="facet-intro" class="text-xs sm:text-sm font-semibold text-neutral-700 mb-4 leading-relaxed">
+                            同一个四字母类型的人，内部差异往往藏在 20 个子维度里。标有 <span class="bg-electric-red text-white px-1 rounded font-black text-[11px]">反差</span> 的项目，就是你“看起来不像本类型”的真实原因。
+                        </p>
+                        <div id="facet-groups-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    </div>
+
+                    <!-- ④ 荣格八维认知功能栈 -->
+                    <div id="sec-stack" class="neo-box bg-[#F4F1EA] rounded-xl p-4 sm:p-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+                            <span class="inline-block bg-[#111111] text-white border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md">
+                                03 · 荣格认知功能栈（大脑底层操作系统）
+                            </span>
+                            <span id="stack-code-label" class="text-xs font-mono font-black text-[#111111]">Ni → Fe → Ti → Se</span>
+                        </div>
+                        <div id="cognitive-stack-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                    </div>
+
+                    <!-- ⑤ 表象 vs 内核 -->
+                    <div id="sec-core" class="neo-box bg-white rounded-xl p-4 sm:p-5">
+                        <div class="inline-block bg-klein-blue text-white border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md mb-3">
+                            04 · 核心底牌（别人眼中的你 vs 真实的你）
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+                            <div class="bg-[#F4F1EA] border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-klein-blue mb-1.5 uppercase">外在面具 · 别人看到的</div>
+                                <p id="result-surface" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
                             </div>
+                            <div class="bg-[#FFF0F3] border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-electric-red mb-1.5 uppercase">底层内核 · 只有你自己知道</div>
+                                <p id="result-core" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
+                            </div>
+                        </div>
+                        <div class="bg-[#FFFBE0] border-2 border-[#111111] rounded-lg p-3.5">
+                            <div class="text-xs font-black text-[#111111] mb-1">A/T 情绪稳态底色：<span id="result-at-title"></span></div>
+                            <p id="result-at-desc" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
                         </div>
                     </div>
 
-                    <!-- 四维度专属高饱和色彩进度条 -->
-                    <div class="bg-[#F4F1EA] border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] rounded-xl p-4 sm:p-5 mb-6">
-                        <div class="flex items-center justify-between mb-3.5">
-                            <span class="text-xs font-black tracking-widest uppercase text-[#111111]">四维倾向解剖指数</span>
-                            <span class="text-[11px] font-bold text-neutral-600">REAL PERCENTAGE</span>
+                    <!-- ⑥ 恋爱与亲密关系全解剖 -->
+                    <div id="sec-love" class="neo-box bg-[#FFF0F3] rounded-xl p-4 sm:p-5 space-y-4">
+                        <div class="inline-block bg-electric-red text-white border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md">
+                            05 · 恋爱与亲密关系全解剖
                         </div>
-                        <div id="dimension-bars" class="space-y-4">
-                            <!-- JS 动态生成 -->
-                        </div>
-                    </div>
-
-                    <!-- 核心剖析模块 -->
-                    <div class="space-y-5">
-                        <!-- 核心底牌 -->
-                        <div class="neo-box bg-white rounded-xl p-4 sm:p-5 relative">
-                            <div class="inline-block bg-klein-blue text-white border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md mb-2.5">
-                                核心底牌
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-white border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-electric-red mb-1.5">心动机制 · 你怎么上头</div>
+                                <p id="result-crush" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
                             </div>
-                            <p id="result-core" class="text-sm sm:text-base font-semibold text-[#111111] leading-relaxed"></p>
-                        </div>
-
-                        <!-- 恋爱致命死穴 -->
-                        <div class="neo-box bg-[#FFF0F3] rounded-xl p-4 sm:p-5">
-                            <div class="inline-block bg-electric-red text-white border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md mb-2.5">
-                                恋爱致命死穴
+                            <div class="bg-white border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-[#111111] mb-1.5">争吵与冷战模式</div>
+                                <p id="result-conflict" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
                             </div>
+                        </div>
+                        <div class="bg-white border-2 border-[#111111] rounded-lg p-3.5">
+                            <div class="text-xs font-black text-electric-red mb-1.5">恋爱致命死穴</div>
                             <p id="result-love" class="text-sm sm:text-base font-semibold text-[#111111] leading-relaxed"></p>
                         </div>
-
-                        <!-- 死穴精准补刀（基于第29、30题动态生成） -->
-                        <div class="neo-box bg-[#FFFBE0] rounded-xl p-4 sm:p-5">
-                            <div class="inline-block bg-neon-yellow text-[#111111] border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md mb-2.5">
-                                死穴精准补刀 · 专属校准
-                            </div>
-                            <div id="result-extra-stab" class="text-sm sm:text-base font-semibold text-[#111111] leading-relaxed space-y-2.5"></div>
+                        <div class="bg-[#FFFBE0] border-2 border-[#111111] rounded-lg p-3.5">
+                            <div class="text-xs font-black text-[#111111] mb-2">死穴精准补刀 · 基于你的情境校准题动态生成</div>
+                            <div id="result-extra-stab" class="text-sm font-semibold text-[#111111] leading-relaxed space-y-2"></div>
                         </div>
-
-                        <!-- 宿命吸引 vs 避雷警告 -->
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="neo-box bg-[#E8FFF2] rounded-xl p-4">
-                                <div class="inline-block bg-acid-green text-[#111111] border-2 border-[#111111] text-xs font-black tracking-wider uppercase px-2.5 py-0.5 rounded mb-2">
-                                    宿命吸引
-                                </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-[#E8FFF2] border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="inline-block bg-acid-green text-[#111111] border border-[#111111] text-[11px] font-black px-2 py-0.5 rounded mb-1.5">宿命吸引</div>
                                 <p id="result-attract" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
                             </div>
-                            <div class="neo-box bg-[#FFE8EE] rounded-xl p-4">
-                                <div class="inline-block bg-electric-red text-white border-2 border-[#111111] text-xs font-black tracking-wider uppercase px-2.5 py-0.5 rounded mb-2">
-                                    避雷警告
-                                </div>
+                            <div class="bg-[#FFE8EE] border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="inline-block bg-electric-red text-white border border-[#111111] text-[11px] font-black px-2 py-0.5 rounded mb-1.5">绝对避雷</div>
                                 <p id="result-avoid" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
                             </div>
                         </div>
                     </div>
 
+                    <!-- ⑦ 职场、学业与搞钱模式 -->
+                    <div id="sec-work" class="neo-box bg-[#EEF4FF] rounded-xl p-4 sm:p-5 space-y-3">
+                        <div class="inline-block bg-klein-blue text-white border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md">
+                            06 · 职场、学业与搞钱模式
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="bg-white border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-klein-blue mb-1.5">天赋赛道 / 适合方向</div>
+                                <p id="result-work-strength" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
+                            </div>
+                            <div class="bg-white border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-electric-red mb-1.5">最消耗你的毒环境</div>
+                                <p id="result-work-drain" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
+                            </div>
+                            <div class="bg-white border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-[#111111] mb-1.5">决策与搞钱隐藏雷区</div>
+                                <p id="result-work-trap" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ⑧ 压力应激：Loop 死循环 & Grip 劣势失控劫持 -->
+                    <div id="sec-stress" class="neo-box bg-[#1A1A1A] text-white rounded-xl p-4 sm:p-5 space-y-3">
+                        <div class="inline-block bg-neo-orange text-white border-2 border-white text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md">
+                            07 · 压力黑化：死循环（Loop）与劣势劫持（Grip）
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-[#262626] border-2 border-[#FFE600] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-[#FFE600] mb-1.5">轻中度内耗 · <span id="result-loop-label">主导-第三死循环</span></div>
+                                <p id="result-loop-desc" class="text-sm text-neutral-100 font-medium leading-relaxed"></p>
+                            </div>
+                            <div class="bg-[#262626] border-2 border-[#FF2A5F] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-[#FF2A5F] mb-1.5">极度崩溃 · <span id="result-grip-label">劣势功能劫持</span></div>
+                                <p id="result-grip-desc" class="text-sm text-neutral-100 font-medium leading-relaxed"></p>
+                            </div>
+                        </div>
+                        <div id="result-stress-extra" class="bg-[#262626] border-2 border-[#00E676] rounded-lg p-3.5 text-sm text-neutral-100 font-medium leading-relaxed"></div>
+                    </div>
+
+                    <!-- ⑨ 社交与边界感图谱 -->
+                    <div id="sec-social" class="neo-box bg-white rounded-xl p-4 sm:p-5">
+                        <div class="inline-block bg-acid-green text-[#111111] border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md mb-3">
+                            08 · 社交生态位与防空警报
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="bg-[#E8FFF2] border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-[#111111] mb-1.5">群体里的隐形角色</div>
+                                <p id="result-social-role" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
+                            </div>
+                            <div class="bg-[#FFF0F3] border-2 border-[#111111] rounded-lg p-3.5">
+                                <div class="text-xs font-black text-electric-red mb-1.5">一秒拉黑你的雷点</div>
+                                <p id="result-social-trigger" class="text-sm font-semibold text-[#111111] leading-relaxed"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ⑩ 破局处方 -->
+                    <div id="sec-growth" class="neo-box bg-[#FFFBE0] rounded-xl p-4 sm:p-5">
+                        <div class="inline-block bg-[#111111] text-[#FFE600] border-2 border-[#111111] text-xs font-black tracking-widest uppercase px-2.5 py-1 rounded-md mb-3">
+                            09 · 破局处方（3条反内耗具体微调动作）
+                        </div>
+                        <ol id="result-growth-list" class="space-y-2.5 text-sm sm:text-base font-semibold text-[#111111] leading-relaxed"></ol>
+                    </div>
+
                     <!-- 底部操作按钮 -->
-                    <div class="mt-8 pt-6 border-t-[3px] border-[#111111] flex flex-col sm:flex-row gap-3.5">
-                        <button id="btn-copy" type="button" class="neo-btn flex-1 bg-klein-blue text-white py-3.5 px-6 rounded-xl font-black text-sm sm:text-base tracking-wide cursor-pointer">
-                            复制结果文案
+                    <div class="pt-5 border-t-[3px] border-[#111111] flex flex-col sm:flex-row gap-3">
+                        <button id="btn-copy-full" type="button" class="neo-btn flex-1 bg-klein-blue text-white py-3.5 px-5 rounded-xl font-black text-sm sm:text-base tracking-wide cursor-pointer">
+                            复制完整解剖报告
                         </button>
-                        <button id="btn-restart" type="button" class="neo-btn flex-1 sm:flex-none bg-neon-yellow text-[#111111] py-3.5 px-7 rounded-xl font-black text-sm sm:text-base tracking-wide cursor-pointer">
-                            重新测试
+                        <button id="btn-copy-short" type="button" class="neo-btn flex-1 bg-acid-green text-[#111111] py-3.5 px-5 rounded-xl font-black text-sm sm:text-base tracking-wide cursor-pointer">
+                            复制精简晒图文案
+                        </button>
+                        <button id="btn-restart" type="button" class="neo-btn bg-neon-yellow text-[#111111] py-3.5 px-6 rounded-xl font-black text-sm sm:text-base tracking-wide cursor-pointer">
+                            重测
                         </button>
                     </div>
                 </div>
@@ -336,633 +521,1340 @@
         </section>
     </main>
 
-    <!-- 轻提示弹窗（替代 alert） -->
+    <!-- 轻提示 -->
     <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-xl bg-acid-green text-[#111111] border-[3px] border-[#111111] shadow-[4px_4px_0px_#111111] text-sm font-black opacity-0 pointer-events-none transition-all duration-200 z-50">
-        已复制结果文案
+        已复制
     </div>
 
     <script>
         // ============================================================
-        // 1. 完整的 30 道选择题数据
+        // 1. 专业题库（60题深度版，含 MBTI Step II 20子维度 + A/T + 情境校准）
+        //    quick: true 的 32 题组成极速摸底版
         // ============================================================
+        const FACET_META = {
+            // E-I 5 facets
+            EI_1: { dim: 'EI', left: 'E', right: 'I', leftName: '主动破冰', rightName: '被动接球', en: 'Initiating vs Receiving' },
+            EI_2: { dim: 'EI', left: 'E', right: 'I', leftName: '外露表达', rightName: '克制内敛', en: 'Expressive vs Contained' },
+            EI_3: { dim: 'EI', left: 'E', right: 'I', leftName: '群体社交', rightName: '深度一对一', en: 'Gregarious vs Intimate' },
+            EI_4: { dim: 'EI', left: 'E', right: 'I', leftName: '行动充电', rightName: '沉思充电', en: 'Active vs Reflective' },
+            EI_5: { dim: 'EI', left: 'E', right: 'I', leftName: '热情外放', rightName: '安静低调', en: 'Enthusiastic vs Quiet' },
+            // S-N 5 facets
+            SN_1: { dim: 'SN', left: 'S', right: 'N', leftName: '具象事实', rightName: '抽象概念', en: 'Concrete vs Abstract' },
+            SN_2: { dim: 'SN', left: 'S', right: 'N', leftName: '现实务实', rightName: '想象推演', en: 'Realistic vs Imaginative' },
+            SN_3: { dim: 'SN', left: 'S', right: 'N', leftName: '实用落地', rightName: '概念宏观', en: 'Practical vs Conceptual' },
+            SN_4: { dim: 'SN', left: 'S', right: 'N', leftName: '经验验证', rightName: '理论推导', en: 'Experiential vs Theoretical' },
+            SN_5: { dim: 'SN', left: 'S', right: 'N', leftName: '稳健传统', rightName: '原创颠覆', en: 'Traditional vs Original' },
+            // T-F 5 facets
+            TF_1: { dim: 'TF', left: 'T', right: 'F', leftName: '逻辑优先', rightName: '共情优先', en: 'Logical vs Empathetic' },
+            TF_2: { dim: 'TF', left: 'T', right: 'F', leftName: '讲理公平', rightName: '恻隐体恤', en: 'Reasonable vs Compassionate' },
+            TF_3: { dim: 'TF', left: 'T', right: 'F', leftName: '质疑挑错', rightName: '顺应协调', en: 'Questioning vs Accommodating' },
+            TF_4: { dim: 'TF', left: 'T', right: 'F', leftName: '批判标准', rightName: '接纳包容', en: 'Critical vs Accepting' },
+            TF_5: { dim: 'TF', left: 'T', right: 'F', leftName: '强硬果断', rightName: '柔软体贴', en: 'Tough vs Tender' },
+            // J-P 5 facets
+            JP_1: { dim: 'JP', left: 'J', right: 'P', leftName: '系统条理', rightName: '随性松弛', en: 'Systematic vs Casual' },
+            JP_2: { dim: 'JP', left: 'J', right: 'P', leftName: '提前规划', rightName: '开放留白', en: 'Planful vs Open-Ended' },
+            JP_3: { dim: 'JP', left: 'J', right: 'P', leftName: '提前启动', rightName: '死线驱动', en: 'Early Starting vs Pressure-Prompted' },
+            JP_4: { dim: 'JP', left: 'J', right: 'P', leftName: '日程掌控', rightName: '临时起意', en: 'Scheduled vs Spontaneous' },
+            JP_5: { dim: 'JP', left: 'J', right: 'P', leftName: '循序渐进', rightName: '灵光乍现', en: 'Methodical vs Emergent' }
+        };
+
         const QUESTIONS = [
-            // --- 第一部分：E vs I (1-7) ---
-            {
-                id: 1, dim: 'EI', tag: '第一部分 · 能量与防线', tagBg: 'bg-klein-blue text-white',
-                text: '结束了一整天高强度的社交/聚会后，你回到家的第一反应是：',
-                options: [
-                    { key: 'A', val: 'E', text: '意犹未尽，甚至想找个人继续聊聊今晚的八卦或感受。' },
-                    { key: 'B', val: 'I', text: '像手机剩1%电一样瞬间关机，谁发消息都想装死。' }
-                ]
-            },
-            {
-                id: 2, dim: 'EI', tag: '第一部分 · 能量与防线', tagBg: 'bg-klein-blue text-white',
-                text: '突然被拉进一个全是陌生人的局，你会：',
-                options: [
-                    { key: 'A', val: 'E', text: '很快就能找到话题破冰，甚至不自觉地开始活跃气氛。' },
-                    { key: 'B', val: 'I', text: '坐在角落微笑点头当背景板，心里默默倒计时“还有多久能撤”。' }
-                ]
-            },
-            {
-                id: 3, dim: 'EI', tag: '第一部分 · 能量与防线', tagBg: 'bg-klein-blue text-white',
-                text: '遇到一件让你极其崩溃的大事，你的第一本能是：',
-                options: [
-                    { key: 'A', val: 'E', text: '立刻抓着信任的人倾诉、吐槽，说着说着心情就好了。' },
-                    { key: 'B', val: 'I', text: '彻底闭嘴，把自己关起来消化，等想通了才愿意跟人提一嘴。' }
-                ]
-            },
-            {
-                id: 4, dim: 'EI', tag: '第一部分 · 能量与防线', tagBg: 'bg-klein-blue text-white',
-                text: '你认为自己更害怕哪一种状态？',
-                options: [
-                    { key: 'A', val: 'E', text: '长时间没人联系、被彻底冷落和孤立。' },
-                    { key: 'B', val: 'I', text: '私人空间被过度入侵、随时随地要回应别人的情绪。' }
-                ]
-            },
-            {
-                id: 5, dim: 'EI', tag: '第一部分 · 能量与防线', tagBg: 'bg-klein-blue text-white',
-                text: '在一群人里，你的能量消耗规律通常是：',
-                options: [
-                    { key: 'A', val: 'E', text: '人越多越容易兴奋，越聊越精神。' },
-                    { key: 'B', val: 'I', text: '只要超过了3个人，你就开始感到轻微的烦躁和抽离。' }
-                ]
-            },
-            {
-                id: 6, dim: 'EI', tag: '第一部分 · 能量与防线', tagBg: 'bg-klein-blue text-white',
-                text: '恋人在你独处时突然凑过来找你聊天、腻歪，你更常有的心理是：',
-                options: [
-                    { key: 'A', val: 'E', text: '很开心，顺势就腻在一起聊个不停。' },
-                    { key: 'B', val: 'I', text: '表面配合，但内心隐隐觉得“你打断我的节奏了”。' }
-                ]
-            },
-            {
-                id: 7, dim: 'EI', tag: '第一部分 · 能量与防线', tagBg: 'bg-klein-blue text-white',
-                text: '面对吵架，你的典型风格是：',
-                options: [
-                    { key: 'A', val: 'E', text: '必须当场掰扯清楚，憋着会难受死。' },
-                    { key: 'B', val: 'I', text: '先冷下来躲进防空洞，越逼我当场说我越想彻底静音。' }
-                ]
-            },
+            // === E vs I (10题，对应 5 个 Step II 子维度) ===
+            { id: 1, dim: 'EI', facet: 'EI_1', quick: true, tag: 'E/I · 主动破冰 vs 被动接球', tagBg: 'bg-klein-blue text-white',
+              text: '被拉进一个全是陌生人的局（比如新项目组饭局或同学朋友的聚会），你的第一反应是：',
+              options: [
+                { key: 'A', val: 'E', text: '很快就能找到话题破冰，主动去搭话交换联系方式。' },
+                { key: 'B', val: 'I', text: '坐在角落微笑点头当背景板，等别人先来找我搭话。' }
+              ] },
+            { id: 2, dim: 'EI', facet: 'EI_1', quick: false, tag: 'E/I · 主动破冰 vs 被动接球', tagBg: 'bg-klein-blue text-white',
+              text: '在微信/社群里遇到一个你觉得挺有意思的人，你想进一步认识对方时：',
+              options: [
+                { key: 'A', val: 'E', text: '直接找个由头私聊或发个表情包开场，先动起来再说。' },
+                { key: 'B', val: 'I', text: '默默观察对方的朋友圈/发言很久，内心演练十遍也不一定先开口。' }
+              ] },
+            { id: 3, dim: 'EI', facet: 'EI_2', quick: true, tag: 'E/I · 外露表达 vs 克制内敛', tagBg: 'bg-klein-blue text-white',
+              text: '遇到一件让你极其崩溃的大事，你的第一本能是：',
+              options: [
+                { key: 'A', val: 'E', text: '立刻抓着信任的人倾诉、吐槽，把情绪说出来才觉得活过来了。' },
+                { key: 'B', val: 'I', text: '彻底闭嘴把自己关起来消化，等想通了才愿意跟人淡淡提一句。' }
+              ] },
+            { id: 4, dim: 'EI', facet: 'EI_2', quick: false, tag: 'E/I · 外露表达 vs 克制内敛', tagBg: 'bg-klein-blue text-white',
+              text: '别人判断你“现在开不开心、有没有生气”，通常难度如何？',
+              options: [
+                { key: 'A', val: 'E', text: '很好判断，我的情绪基本都写在脸上、语气里和朋友圈动态里。' },
+                { key: 'B', val: 'I', text: '很难判断，就算我内心早就翻江倒海，表面看起来依然云淡风轻。' }
+              ] },
+            { id: 5, dim: 'EI', facet: 'EI_3', quick: true, tag: 'E/I · 群体社交 vs 深度一对一', tagBg: 'bg-klein-blue text-white',
+              text: '如果周末晚上只能选一种社交方式，你打心底更期待哪一种？',
+              options: [
+                { key: 'A', val: 'E', text: '6～10 个人热闹聚餐、桌游、KTV 或去人多的活动现场。' },
+                { key: 'B', val: 'I', text: '只约 1～2 个绝对懂我的老朋友，找个安静角落聊两三个小时。' }
+              ] },
+            { id: 6, dim: 'EI', facet: 'EI_3', quick: false, tag: 'E/I · 群体社交 vs 深度一对一', tagBg: 'bg-klein-blue text-white',
+              text: '关于“朋友数量”，你更认同自己真实的状态是：',
+              options: [
+                { key: 'A', val: 'E', text: '认识很多不同圈子的人让我觉得世界很宽、很有安全感。' },
+                { key: 'B', val: 'I', text: '社交圈越小越好，维护一堆浅层泛泛之交只会让我精疲力尽。' }
+              ] },
+            { id: 7, dim: 'EI', facet: 'EI_4', quick: true, tag: 'E/I · 行动充电 vs 沉思充电', tagBg: 'bg-klein-blue text-white',
+              text: '当你脑子里一团乱麻、想做个重要决定时，哪种方式最能帮你理清？',
+              options: [
+                { key: 'A', val: 'E', text: '一边找人讨论、一边在表达和碰撞的过程中慢慢理出头绪。' },
+                { key: 'B', val: 'I', text: '一个人安静待着在脑内推演或写下来，想清楚了再开口谈。' }
+              ] },
+            { id: 8, dim: 'EI', facet: 'EI_4', quick: false, tag: 'E/I · 行动充电 vs 沉思充电', tagBg: 'bg-klein-blue text-white',
+              text: '连续宅家三天不出门、也不跟任何人见面聊天，你的状态会变成：',
+              options: [
+                { key: 'A', val: 'E', text: '开始憋得慌、无聊发霉，急需出门接触外界和活人来“回血”。' },
+                { key: 'B', val: 'I', text: '爽到飞起，觉得自己的能量条从 1% 慢悠悠充回了 100%。' }
+              ] },
+            { id: 9, dim: 'EI', facet: 'EI_5', quick: true, tag: 'E/I · 热情外放 vs 安静低调', tagBg: 'bg-klein-blue text-white',
+              text: '结束一整天高强度的社交/聚会后，回到家的那一秒你通常会：',
+              options: [
+                { key: 'A', val: 'E', text: '意犹未尽，脑子还在兴奋中，甚至想继续找人聊聊今晚的八卦。' },
+                { key: 'B', val: 'I', text: '瞬间进入飞行模式，谁发消息都想装死，只想一个人放空。' }
+              ] },
+            { id: 10, dim: 'EI', facet: 'EI_5', quick: false, tag: 'E/I · 热情外放 vs 安静低调', tagBg: 'bg-klein-blue text-white',
+              text: '在多人对话或会议里，你的音量和存在感通常是：',
+              options: [
+                { key: 'A', val: 'E', text: '很容易接话、抛梗或控场，一不留神就成了气氛发动机。' },
+                { key: 'B', val: 'I', text: '习惯先听完别人说，只在真正有话要讲时才精准开口一两次。' }
+              ] },
 
-            // --- 第二部分：S vs N (8-14) ---
-            {
-                id: 8, dim: 'SN', tag: '第二部分 · 看人与世界', tagBg: 'bg-neon-yellow text-[#111111]',
-                text: '刚认识一个人时，你判断他“靠不靠谱”主要看：',
-                options: [
-                    { key: 'A', val: 'S', text: '他具体做了什么、说话是不是实在、过往的履历和细节。' },
-                    { key: 'B', val: 'N', text: '他给你的整体感觉、潜台词、以及你直觉里“他是不是这类人”。' }
-                ]
-            },
-            {
-                id: 9, dim: 'SN', tag: '第二部分 · 看人与世界', tagBg: 'bg-neon-yellow text-[#111111]',
-                text: '聊天时，你更容易被哪类话题吸引？',
-                options: [
-                    { key: 'A', val: 'S', text: '实打实的吃喝玩乐、具体八卦、工作生活里的琐碎实事。' },
-                    { key: 'B', val: 'N', text: '虚无缥缈的假设、人性阴暗面、命运规律、或者“如果世界……”' }
-                ]
-            },
-            {
-                id: 10, dim: 'SN', tag: '第二部分 · 看人与世界', tagBg: 'bg-neon-yellow text-[#111111]',
-                text: '伴侣回你消息突然慢了两个小时，你的第一反应是：',
-                options: [
-                    { key: 'A', val: 'S', text: '“可能在忙/睡着了/手机没电了，晚点看。”' },
-                    { key: 'B', val: 'N', text: '瞬间在脑海里推演出“他冷淡了/是不是有事瞒着我/感情要走下坡路了”。' }
-                ]
-            },
-            {
-                id: 11, dim: 'SN', tag: '第二部分 · 看人与世界', tagBg: 'bg-neon-yellow text-[#111111]',
-                text: '你评价一段关系好不好，更看重：',
-                options: [
-                    { key: 'A', val: 'S', text: '在一起舒不舒服、日常照顾到不到位、生活能不能过到一块去。' },
-                    { key: 'B', val: 'N', text: '灵魂能不能共振、有没有那种“不用说也懂”的宿命感和深度。' }
-                ]
-            },
-            {
-                id: 12, dim: 'SN', tag: '第二部分 · 看人与世界', tagBg: 'bg-neon-yellow text-[#111111]',
-                text: '听到别人画大饼（或者说远大的理想），你的反应是：',
-                options: [
-                    { key: 'A', val: 'S', text: '先看看你兜里有多少钱、第一步打算怎么落地。' },
-                    { key: 'B', val: 'N', text: '不自觉地顺着他的逻辑去畅想那个宏大的画面和可能性。' }
-                ]
-            },
-            {
-                id: 13, dim: 'SN', tag: '第二部分 · 看人与世界', tagBg: 'bg-neon-yellow text-[#111111]',
-                text: '吵完架复盘时，你更纠结于：',
-                options: [
-                    { key: 'A', val: 'S', text: '“你当时就是说了那句话/做了那件事！”（具体事实）' },
-                    { key: 'B', val: 'N', text: '“你根本不理解我/你这么做背后的态度让我寒心。”（抽象动机）' }
-                ]
-            },
-            {
-                id: 14, dim: 'SN', tag: '第二部分 · 看人与世界', tagBg: 'bg-neon-yellow text-[#111111]',
-                text: '对于“现实里的柴米油盐”和“脑海里的完美剧本”，你更常：',
-                options: [
-                    { key: 'A', val: 'S', text: '脚踏实地解决眼前的小问题，很少沉溺于不切实际的幻想。' },
-                    { key: 'B', val: 'N', text: '脑子里想得天花乱坠，一落地处理琐碎细节就觉得烦躁耗能。' }
-                ]
-            },
+            // === S vs N (10题，对应 5 个 Step II 子维度) ===
+            { id: 11, dim: 'SN', facet: 'SN_1', quick: true, tag: 'S/N · 具象事实 vs 抽象概念', tagBg: 'bg-neon-yellow text-[#111111]',
+              text: '刚认识一个人时，你判断他“靠不靠谱”主要看：',
+              options: [
+                { key: 'A', val: 'S', text: '他具体做了什么、说话实在与否、过往的履历和可核验的细节。' },
+                { key: 'B', val: 'N', text: '他给我的整体气场、潜台词、以及直觉里“他是不是这类人”。' }
+              ] },
+            { id: 12, dim: 'SN', facet: 'SN_1', quick: false, tag: 'S/N · 具象事实 vs 抽象概念', tagBg: 'bg-neon-yellow text-[#111111]',
+              text: '看电影、小说或听别人讲故事时，你更容易记住什么？',
+              options: [
+                { key: 'A', val: 'S', text: '具体的台词、画面细节、服装道具、事情发生的准确经过。' },
+                { key: 'B', val: 'N', text: '它背后的隐喻、人物命运的象征意义、以及延伸出来的宏大联想。' }
+              ] },
+            { id: 13, dim: 'SN', facet: 'SN_2', quick: true, tag: 'S/N · 现实务实 vs 想象推演', tagBg: 'bg-neon-yellow text-[#111111]',
+              text: '伴侣或重要的人回你消息突然慢了两个小时，你的第一反应是：',
+              options: [
+                { key: 'A', val: 'S', text: '“可能在忙、睡着了或者没看手机，等会再看吧。”' },
+                { key: 'B', val: 'N', text: '脑海里立刻推演出五种剧本：冷淡了？有事瞒我？关系要滑坡了？' }
+              ] },
+            { id: 14, dim: 'SN', facet: 'SN_2', quick: false, tag: 'S/N · 现实务实 vs 想象推演', tagBg: 'bg-neon-yellow text-[#111111]',
+              text: '评价一段关系值不值得继续，你心里最重的那杆秤是：',
+              options: [
+                { key: 'A', val: 'S', text: '日常舒不舒服、照顾到不到位、现实生活能不能过到一块儿去。' },
+                { key: 'B', val: 'N', text: '灵魂能不能共振、有没有那种“不用说也懂”的深度与未来想象空间。' }
+              ] },
+            { id: 15, dim: 'SN', facet: 'SN_3', quick: true, tag: 'S/N · 实用落地 vs 概念宏观', tagBg: 'bg-neon-yellow text-[#111111]',
+              text: '听到别人描绘一个宏大计划或画大饼，你的本能反应是：',
+              options: [
+                { key: 'A', val: 'S', text: '先问预算多少、第一步怎么落地、有哪些现成的执行障碍。' },
+                { key: 'B', val: 'N', text: '顺着逻辑去畅想最终那个大画面，觉得“方向对了细节都能想办法”。' }
+              ] },
+            { id: 16, dim: 'SN', facet: 'SN_3', quick: false, tag: 'S/N · 实用落地 vs 概念宏观', tagBg: 'bg-neon-yellow text-[#111111]',
+              text: '学习一项新技能或工具时，你更喜欢哪种说明方式？',
+              options: [
+                { key: 'A', val: 'S', text: '直接给一步一步的操作清单和现成例子，照着做能立马出结果。' },
+                { key: 'B', val: 'N', text: '先搞懂它的底层原理、框架和“为什么这么设计”，再去举一反三。' }
+              ] },
+            { id: 17, dim: 'SN', facet: 'SN_4', quick: true, tag: 'S/N · 经验验证 vs 理论推导', tagBg: 'bg-neon-yellow text-[#111111]',
+              text: '聊天时，哪类话题最容易让你瞬间眼睛发亮、聊个不停？',
+              options: [
+                { key: 'A', val: 'S', text: '实打实的吃喝玩乐、具体八卦、真实经历和眼前生活里的趣事。' },
+                { key: 'B', val: 'N', text: '人性的隐秘动机、假设性问题、趋势规律、或“如果世界变成……”' }
+              ] },
+            { id: 18, dim: 'SN', facet: 'SN_4', quick: false, tag: 'S/N · 经验验证 vs 理论推导', tagBg: 'bg-neon-yellow text-[#111111]',
+              text: '吵完架复盘时，你更执着于追问哪一点？',
+              options: [
+                { key: 'A', val: 'S', text: '“你刚才就是原话这么说的/当时就是这么做的！”（具体事实）' },
+                { key: 'B', val: 'N', text: '“你这么做的潜台词就是看轻我/根本不在乎这段关系。”（抽象动机）' }
+              ] },
+            { id: 19, dim: 'SN', facet: 'SN_5', quick: true, tag: 'S/N · 稳健传统 vs 原创颠覆', tagBg: 'bg-neon-yellow text-[#111111]',
+              text: '面对一件已经有成熟套路的事情，你通常更想：',
+              options: [
+                { key: 'A', val: 'S', text: '沿用被验证过的方法，稳稳做好、少踩坑最重要。' },
+                { key: 'B', val: 'N', text: '忍不住想“能不能换个从来没人用过的新玩法”试试看。' }
+              ] },
+            { id: 20, dim: 'SN', facet: 'SN_5', quick: false, tag: 'S/N · 稳健传统 vs 原创颠覆', tagBg: 'bg-neon-yellow text-[#111111]',
+              text: '对你来说，下面哪句评价听起来更像“扎心”的批评？',
+              options: [
+                { key: 'A', val: 'S', text: '“你想得太飘了，一点都不接地气、没有实操性。”' },
+                { key: 'B', val: 'N', text: '“你太死板平庸了，只看眼前一亩三分地、毫无想象力。”' }
+              ] },
 
-            // --- 第三部分：T vs F (15-21) ---
-            {
-                id: 15, dim: 'TF', tag: '第三部分 · 感情里的刀与糖', tagBg: 'bg-acid-green text-[#111111]',
-                text: '好友哭着找你倾诉一个“明明是他自己作死”的感情问题，你的第一反应是：',
-                options: [
-                    { key: 'A', val: 'F', text: '顺着他的情绪骂对方，先安慰他让他好受点。' },
-                    { key: 'B', val: 'T', text: '忍着吐槽的冲动，或者直接冷静帮他拆解“问题出在你自己哪儿”。' }
-                ]
-            },
-            {
-                id: 16, dim: 'TF', tag: '第三部分 · 感情里的刀与糖', tagBg: 'bg-acid-green text-[#111111]',
-                text: '吵架时，什么最让你感到崩溃或愤怒？',
-                options: [
-                    { key: 'A', val: 'F', text: '对方说话太冷血、没有同理心、只讲道理不顾你的感受。' },
-                    { key: 'B', val: 'T', text: '对方不讲逻辑、情绪化撒泼、翻旧账且拒绝解决问题。' }
-                ]
-            },
-            {
-                id: 17, dim: 'TF', tag: '第三部分 · 感情里的刀与糖', tagBg: 'bg-acid-green text-[#111111]',
-                text: '在亲密关系里，你觉得“爱”更接近于：',
-                options: [
-                    { key: 'A', val: 'F', text: '情绪上的包容、偏爱、心疼，以及毫无保留的共情。' },
-                    { key: 'B', val: 'T', text: '行动上的靠谱、解决问题、以及把对方纳入自己的长远规划。' }
-                ]
-            },
-            {
-                id: 18, dim: 'TF', tag: '第三部分 · 感情里的刀与糖', tagBg: 'bg-acid-green text-[#111111]',
-                text: '当你必须拒绝一个很讨好你的人时，你通常会：',
-                options: [
-                    { key: 'A', val: 'F', text: '委婉绕弯子，生怕话说太重伤到对方自尊心。' },
-                    { key: 'B', val: 'T', text: '直截了当说清楚，觉得“快刀斩乱麻才是对双方都负责”。' }
-                ]
-            },
-            {
-                id: 19, dim: 'TF', tag: '第三部分 · 感情里的刀与糖', tagBg: 'bg-acid-green text-[#111111]',
-                text: '伴侣做了一件让你非常失望的事，你的核心痛点是：',
-                options: [
-                    { key: 'A', val: 'F', text: '“你怎么可以这样对我？你根本不在乎我的感受。”' },
-                    { key: 'B', val: 'T', text: '“这件事的投入产出比/合理性彻底崩了，你在我这里掉价了。”' }
-                ]
-            },
-            {
-                id: 20, dim: 'TF', tag: '第三部分 · 感情里的刀与糖', tagBg: 'bg-acid-green text-[#111111]',
-                text: '如果必须在“被伴侣理解情绪”和“被伴侣尊重智商”里选一个：',
-                options: [
-                    { key: 'A', val: 'F', text: '绝对是被理解情绪。' },
-                    { key: 'B', val: 'T', text: '绝对是被尊重智商。' }
-                ]
-            },
-            {
-                id: 21, dim: 'TF', tag: '第三部分 · 感情里的刀与糖', tagBg: 'bg-acid-green text-[#111111]',
-                text: '看到一段关系明显没救了，你决定抽身时通常是：',
-                options: [
-                    { key: 'A', val: 'F', text: '反复心软、念旧、内耗很久，一边流泪一边缓慢割肉。' },
-                    { key: 'B', val: 'T', text: '只要想清楚“及时止损是最优解”，就能瞬间把感情闸门拉死。' }
-                ]
-            },
+            // === T vs F (10题，对应 5 个 Step II 子维度) ===
+            { id: 21, dim: 'TF', facet: 'TF_1', quick: true, tag: 'T/F · 逻辑优先 vs 共情优先', tagBg: 'bg-acid-green text-[#111111]',
+              text: '好友哭着找你倾诉一个“明明是他自己作死”的感情问题，你的第一反应是：',
+              options: [
+                { key: 'A', val: 'T', text: '忍不住想冷静拆解“问题出在你自己哪儿”，怕一直哄着反而害了他。' },
+                { key: 'B', val: 'F', text: '先顺着情绪站他这边安慰他、陪着骂对方，对错等情绪缓过再说。' }
+              ] },
+            { id: 22, dim: 'TF', facet: 'TF_1', quick: false, tag: 'T/F · 逻辑优先 vs 共情优先', tagBg: 'bg-acid-green text-[#111111]',
+              text: '看到一段关系明显没救了，你决定抽身时通常是：',
+              options: [
+                { key: 'A', val: 'T', text: '想清楚“继续耗下去是负收益”，就能狠下心瞬间把闸门拉死。' },
+                { key: 'B', val: 'F', text: '反复心软、念旧、内耗很久，一边流泪一边缓慢割肉。' }
+              ] },
+            { id: 23, dim: 'TF', facet: 'TF_2', quick: true, tag: 'T/F · 讲理公平 vs 恻隐体恤', tagBg: 'bg-acid-green text-[#111111]',
+              text: '在亲密关系里，你觉得“真正靠得住的爱”更接近于：',
+              options: [
+                { key: 'A', val: 'T', text: '行动上的靠谱、解决问题、把对方纳入自己的长远规划。' },
+                { key: 'B', val: 'F', text: '情绪上的偏爱、心疼、包容，以及毫无保留的共情与回应。' }
+              ] },
+            { id: 24, dim: 'TF', facet: 'TF_2', quick: false, tag: 'T/F · 讲理公平 vs 恻隐体恤', tagBg: 'bg-acid-green text-[#111111]',
+              text: '如果一个朋友/同事确实犯了错，但对方哭得很可怜、压力巨大：',
+              options: [
+                { key: 'A', val: 'T', text: '同情归同情，规则和责任还是得按客观标准来，不能和稀泥。' },
+                { key: 'B', val: 'F', text: '心一下就软了，会下意识替他求情或想办法帮他把后果扛轻一点。' }
+              ] },
+            { id: 25, dim: 'TF', facet: 'TF_3', quick: true, tag: 'T/F · 质疑挑错 vs 顺应协调', tagBg: 'bg-acid-green text-[#111111]',
+              text: '吵架时，以下哪一种对方表现最让你瞬间血压飙升？',
+              options: [
+                { key: 'A', val: 'T', text: '不讲逻辑、情绪化撒泼、疯狂翻旧账且拒绝解决问题。' },
+                { key: 'B', val: 'F', text: '说话极其冷血、像法官审犯人一样只讲道理完全不顾我的感受。' }
+              ] },
+            { id: 26, dim: 'TF', facet: 'TF_3', quick: false, tag: 'T/F · 质疑挑错 vs 顺应协调', tagBg: 'bg-acid-green text-[#111111]',
+              text: '在群里或团队讨论中，大家一致认同某个观点但你觉得有明显漏洞：',
+              options: [
+                { key: 'A', val: 'T', text: '哪怕场面有点尴尬，我还是会直接指出哪里逻辑不通。' },
+                { key: 'B', val: 'F', text: '先顾及大家面子和气氛，除非严重踩雷，否则倾向于委婉或先随大流。' }
+              ] },
+            { id: 27, dim: 'TF', facet: 'TF_4', quick: true, tag: 'T/F · 批判标准 vs 接纳包容', tagBg: 'bg-acid-green text-[#111111]',
+              text: '如果必须在“被伴侣尊重智商和逻辑”与“被伴侣完全接纳情绪”里选一个：',
+              options: [
+                { key: 'A', val: 'T', text: '绝对是被尊重智商和逻辑。' },
+                { key: 'B', val: 'F', text: '绝对是被完全接纳情绪。' }
+              ] },
+            { id: 28, dim: 'TF', facet: 'TF_4', quick: false, tag: 'T/F · 批判标准 vs 接纳包容', tagBg: 'bg-acid-green text-[#111111]',
+              text: '伴侣或朋友给你看他花了很多心血做的作品/方案，你其实觉得很一般：',
+              options: [
+                { key: 'A', val: 'T', text: '直觉就是帮他找问题、给改进意见，觉得“真话才对得起他”。' },
+                { key: 'B', val: 'F', text: '先狠狠肯定他的努力和亮点，生怕一句话把他自信心打没了。' }
+              ] },
+            { id: 29, dim: 'TF', facet: 'TF_5', quick: true, tag: 'T/F · 强硬果断 vs 柔软体贴', tagBg: 'bg-acid-green text-[#111111]',
+              text: '当你必须拒绝一个很讨好你、对你不错的人时，你通常会：',
+              options: [
+                { key: 'A', val: 'T', text: '干脆利落说清楚，认为“快刀斩乱麻才是对双方都负责”。' },
+                { key: 'B', val: 'F', text: '委婉绕弯子，纠结半天措辞，生怕话说太重伤到对方自尊。' }
+              ] },
+            { id: 30, dim: 'TF', facet: 'TF_5', quick: false, tag: 'T/F · 强硬果断 vs 柔软体贴', tagBg: 'bg-acid-green text-[#111111]',
+              text: '别人评价你“这个人有时候太硬/太冷了”，你内心更真实的想法是：',
+              options: [
+                { key: 'A', val: 'T', text: '无所谓，甚至觉得这比虚伪客套、优柔寡断强多了。' },
+                { key: 'B', val: 'F', text: '会挺在意，会反刍自己刚才是不是哪句话说重了、伤到人了。' }
+              ] },
 
-            // --- 第四部分：J vs P (22-28) ---
-            {
-                id: 22, dim: 'JP', tag: '第四部分 · 掌控欲与松弛感', tagBg: 'bg-[#111111] text-white',
-                text: '计划好周末去某个地方玩，出发前两小时对方突然说“要不换个地方吧”：',
-                options: [
-                    { key: 'A', val: 'J', text: '心里瞬间不爽，觉得计划被打乱了非常烦躁。' },
-                    { key: 'B', val: 'P', text: '无所谓，甚至觉得“临时起意好像还挺有意思”。' }
-                ]
-            },
-            {
-                id: 23, dim: 'JP', tag: '第四部分 · 掌控欲与松弛感', tagBg: 'bg-[#111111] text-white',
-                text: '面对一段暧昧关系，你更习惯：',
-                options: [
-                    { key: 'A', val: 'J', text: '尽快确认名分和边界，受不了这种悬而未决的失控感。' },
-                    { key: 'B', val: 'P', text: '顺其自然享受当下，过早贴标签反而觉得有压力。' }
-                ]
-            },
-            {
-                id: 24, dim: 'JP', tag: '第四部分 · 掌控欲与松弛感', tagBg: 'bg-[#111111] text-white',
-                text: '你在生活和工作中的常态更接近于：',
-                options: [
-                    { key: 'A', val: 'J', text: '喜欢把事情提前安排好、列清单、按部就班推完才踏实。' },
-                    { key: 'B', val: 'P', text: '死线（DDL）才是第一生产力，喜欢留余地、看心情灵活调整。' }
-                ]
-            },
-            {
-                id: 25, dim: 'JP', tag: '第四部分 · 掌控欲与松弛感', tagBg: 'bg-[#111111] text-white',
-                text: '当事情脱离你的掌控时，你的第一反应是：',
-                options: [
-                    { key: 'A', val: 'J', text: '焦虑、紧绷，立刻想办法把局面拉回正轨。' },
-                    { key: 'B', val: 'P', text: '摊手摆烂或随机应变，“船到桥头自然直”。' }
-                ]
-            },
-            {
-                id: 26, dim: 'JP', tag: '第四部分 · 掌控欲与松弛感', tagBg: 'bg-[#111111] text-white',
-                text: '对于伴侣的手机、行踪或未来规划，你的隐秘心理是：',
-                options: [
-                    { key: 'A', val: 'J', text: '需要明确的确定感，不喜欢对方有太多不可预测的变数。' },
-                    { key: 'B', val: 'P', text: '给彼此留空间最重要，太紧绷的日程和报备会让你想逃。' }
-                ]
-            },
-            {
-                id: 27, dim: 'JP', tag: '第四部分 · 掌控欲与松弛感', tagBg: 'bg-[#111111] text-white',
-                text: '当别人反复踩你的底线时，你的态度是：',
-                options: [
-                    { key: 'A', val: 'J', text: '心里有明确的分值表，扣完直接判出局，很少给无限次机会。' },
-                    { key: 'B', val: 'P', text: '嘴上说算了，但只要对方来哄一下或者氛围对了，往往又心软了。' }
-                ]
-            },
-            {
-                id: 28, dim: 'JP', tag: '第四部分 · 掌控欲与松弛感', tagBg: 'bg-[#111111] text-white',
-                text: '你觉得自己更像哪一种人？',
-                options: [
-                    { key: 'A', val: 'J', text: '习惯提前把最坏的结果算好、做好防备的人。' },
-                    { key: 'B', val: 'P', text: '活在当下、走一步看一步、相信运气和应变力的人。' }
-                ]
-            },
+            // === J vs P (10题，对应 5 个 Step II 子维度) ===
+            { id: 31, dim: 'JP', facet: 'JP_1', quick: true, tag: 'J/P · 系统条理 vs 随性松弛', tagBg: 'bg-[#111111] text-white',
+              text: '你的桌面、手机相册、浏览器标签页或待办事项，平时更接近：',
+              options: [
+                { key: 'A', val: 'J', text: '习惯归类整理、有清晰结构，堆得太乱会让我莫名心烦。' },
+                { key: 'B', val: 'P', text: '外人看着像“乱中有序”，我自己大概知道东西扔在哪，能用就行。' }
+              ] },
+            { id: 32, dim: 'JP', facet: 'JP_1', quick: false, tag: 'J/P · 系统条理 vs 随性松弛', tagBg: 'bg-[#111111] text-white',
+              text: '面对一段还没挑明的暧昧关系，你更倾向于：',
+              options: [
+                { key: 'A', val: 'J', text: '尽快确认名分和边界，受不了这种悬而未决的失控感。' },
+                { key: 'B', val: 'P', text: '顺其自然享受当下，太早贴标签定义反而觉得束缚和压抑。' }
+              ] },
+            { id: 33, dim: 'JP', facet: 'JP_2', quick: true, tag: 'J/P · 提前规划 vs 开放留白', tagBg: 'bg-[#111111] text-white',
+              text: '准备一次 3～5 天的旅行，你的真实操作模式是：',
+              options: [
+                { key: 'A', val: 'J', text: '提前把酒店、车票、路线、备选餐厅都排好，心里才踏实。' },
+                { key: 'B', val: 'P', text: '买好来回车票/订个落脚点就行，到了当地看心情随缘逛。' }
+              ] },
+            { id: 34, dim: 'JP', facet: 'JP_2', quick: false, tag: 'J/P · 提前规划 vs 开放留白', tagBg: 'bg-[#111111] text-white',
+              text: '做决定时，你更容易出现哪种情况？',
+              options: [
+                { key: 'A', val: 'J', text: '喜欢尽快拍板定案，事情悬着不决会一直消耗我的精力。' },
+                { key: 'B', val: 'P', text: '总想多留点余地和可能性，不到最后一刻不想把门彻底关死。' }
+              ] },
+            { id: 35, dim: 'JP', facet: 'JP_3', quick: true, tag: 'J/P · 提前启动 vs 死线驱动', tagBg: 'bg-[#111111] text-white',
+              text: '面对一个两周后才截止的重要任务（报告/论文/工作项目）：',
+              options: [
+                { key: 'A', val: 'J', text: '拆分节点提前动手，宁愿早做完留出检查时间也不想熬夜赶。' },
+                { key: 'B', val: 'P', text: '前期疯狂蓄力摸鱼，直到 DDL 逼近才肾上腺素飙升一口气搞定。' }
+              ] },
+            { id: 36, dim: 'JP', facet: 'JP_3', quick: false, tag: 'J/P · 提前启动 vs 死线驱动', tagBg: 'bg-[#111111] text-white',
+              text: '你对“必须提前定死的日程/打卡计划”的真实体感是：',
+              options: [
+                { key: 'A', val: 'J', text: '非常有安全感，划掉一个个勾选框会让我很解压。' },
+                { key: 'B', val: 'P', text: '刚排完第一天就想叛逆，计划往往赶不上我当时的心情变化。' }
+              ] },
+            { id: 37, dim: 'JP', facet: 'JP_4', quick: true, tag: 'J/P · 日程掌控 vs 临时起意', tagBg: 'bg-[#111111] text-white',
+              text: '计划好周末去某个地方玩，出发前两小时对方突然说“要不换个地方吧”：',
+              options: [
+                { key: 'A', val: 'J', text: '心里瞬间非常不爽，觉得原本排好的节奏全被打乱了。' },
+                { key: 'B', val: 'P', text: '无所谓，甚至觉得“临时起意好像还挺新鲜有意思”。' }
+              ] },
+            { id: 38, dim: 'JP', facet: 'JP_4', quick: false, tag: 'J/P · 日程掌控 vs 临时起意', tagBg: 'bg-[#111111] text-white',
+              text: '对于伴侣的行踪、回复频率或未来规划，你心底更偏爱：',
+              options: [
+                { key: 'A', val: 'J', text: '需要明确的确定感和可预测性，不喜欢太多突发变数。' },
+                { key: 'B', val: 'P', text: '彼此留足弹性空间，太紧绷的报备和日程会让我窒息想逃。' }
+              ] },
+            { id: 39, dim: 'JP', facet: 'JP_5', quick: true, tag: 'J/P · 循序渐进 vs 灵光乍现', tagBg: 'bg-[#111111] text-white',
+              text: '当别人反复踩你的底线时，你通常的处理方式是：',
+              options: [
+                { key: 'A', val: 'J', text: '心里有明确的分值表，扣完直接判出局，很少给无限次机会。' },
+                { key: 'B', val: 'P', text: '嘴上说算了，但只要对方来哄一下或氛围对了，往往又心软了。' }
+              ] },
+            { id: 40, dim: 'JP', facet: 'JP_5', quick: false, tag: 'J/P · 循序渐进 vs 灵光乍现', tagBg: 'bg-[#111111] text-white',
+              text: '如果一件事突然脱离你的掌控、出现意外变故，你的第一反应是：',
+              options: [
+                { key: 'A', val: 'J', text: '紧绷焦虑，立刻想办法把局面拉回可控轨道并准备 B 计划。' },
+                { key: 'B', val: 'P', text: '先稳住心态随机应变，“船到桥头自然直，边走边看”。' }
+              ] },
 
-            // --- 第五部分：恋爱死穴校准加权题 (29-30) ---
-            {
-                id: 29, dim: 'EXTRA', tag: '第五部分 · 恋爱死穴清算', tagBg: 'bg-electric-red text-white',
-                text: '在亲密关系里，你最容易在以下哪种情况里“彻底死心”？',
-                options: [
-                    { key: 'A', val: 'A', text: '攒够了无数次没被察觉到的委屈，但你一直忍着没说，最后突然一键清空。' },
-                    { key: 'B', val: 'B', text: '发现对方太蠢、太情绪化、或者在现实生活里彻底拖你后腿。' },
-                    { key: 'C', val: 'C', text: '觉得对方太压抑、控制欲太强，把你的快乐和自由都榨干了。' },
-                    { key: 'D', val: 'D', text: '发现对方根本不愿意陪你沟通、不给你情绪价值，让你像在跟木头谈恋爱。' }
-                ]
-            },
-            {
-                id: 30, dim: 'EXTRA', tag: '第五部分 · 恋爱死穴清算', tagBg: 'bg-electric-red text-white',
-                text: '你最真实的“自虐式恋爱习惯”是哪一种？',
-                options: [
-                    { key: 'A', val: 'A', text: '明明难过得要死，却习惯性装大度、演温柔，等人猜。' },
-                    { key: 'B', val: 'B', text: '明明爱得很深，却怕失控显得自己很蠢，硬生生憋成冰块。' },
-                    { key: 'C', val: 'C', text: '总是忍不住去迎合/讨好对方，甚至牺牲自己的底线来换取平和。' },
-                    { key: 'D', val: 'D', text: '嘴硬心软，一边觉得“他配不上我/好烦”，一边又舍不得新鲜感和刺激。' }
-                ]
-            }
+            // === A vs T 第五维度 Identity (8题) ===
+            { id: 41, dim: 'AT', quick: true, tag: 'A/T · 情绪稳态与自我审视', tagBg: 'bg-neo-orange text-white',
+              text: '发完一条重要消息、说完一句重话，对方久久没有回应时：',
+              options: [
+                { key: 'A', val: 'A', text: '发完就翻篇干自己的事，很少反复复盘“我是不是说错了”。' },
+                { key: 'B', val: 'T', text: '忍不住点开聊天框看三遍，开始脑补是不是冒犯了对方。' }
+              ] },
+            { id: 42, dim: 'AT', quick: true, tag: 'A/T · 情绪稳态与自我审视', tagBg: 'bg-neo-orange text-white',
+              text: '关于“过去做错或尴尬的决定”，它们在你脑海里的出场频率是：',
+              options: [
+                { key: 'A', val: 'A', text: '偶尔想起但很快就翻篇，“当时的我已经尽力了”。' },
+                { key: 'B', val: 'T', text: '经常深夜突袭回放，哪怕过了三年还能替自己脚趾抠地。' }
+              ] },
+            { id: 43, dim: 'AT', quick: true, tag: 'A/T · 情绪稳态与自我审视', tagBg: 'bg-neo-orange text-white',
+              text: '当你取得一个还不错的成绩，或者被人真心夸奖时：',
+              options: [
+                { key: 'A', val: 'A', text: '坦然接受，“确实挺不错，我配得上”。' },
+                { key: 'B', val: 'T', text: '第一反应是心虚或挑刺，“其实还有很多漏洞/只是运气好吧”。' }
+              ] },
+            { id: 44, dim: 'AT', quick: true, tag: 'A/T · 情绪稳态与自我审视', tagBg: 'bg-neo-orange text-white',
+              text: '面对突如其来的外界质疑或负面评价，你的内心抗震等级是：',
+              options: [
+                { key: 'A', val: 'A', text: '比较稳，能把“针对事情的意见”和“否定我整个人”分开。' },
+                { key: 'B', val: 'T', text: '非常敏感，哪怕对方只挑了一个小刺，我心情也会低落很久。' }
+              ] },
+            { id: 45, dim: 'AT', quick: false, tag: 'A/T · 情绪稳态与自我审视', tagBg: 'bg-neo-orange text-white',
+              text: '你对“自己现在的状态”大多数时候的感受是：',
+              options: [
+                { key: 'A', val: 'A', text: '整体挺满意、挺松弛，不需要时时刻刻证明自己。' },
+                { key: 'B', val: 'T', text: '总觉得还不够好，有种挥之不去的紧迫感和自我怀疑。' }
+              ] },
+            { id: 46, dim: 'AT', quick: false, tag: 'A/T · 情绪稳态与自我审视', tagBg: 'bg-neo-orange text-white',
+              text: '遇到连续几天的倒霉事或高压阶段，你的情绪曲线更像：',
+              options: [
+                { key: 'A', val: 'A', text: '小幅波动，睡一觉或吃顿好的基本能自我修复。' },
+                { key: 'B', val: 'T', text: '很容易叠加放大成全面焦虑，身体和睡眠都会跟着受影响。' }
+              ] },
+            { id: 47, dim: 'AT', quick: false, tag: 'A/T · 情绪稳态与自我审视', tagBg: 'bg-neo-orange text-white',
+              text: '如果一件事没有达到你心里的“完美标准”，但别人觉得已经很好了：',
+              options: [
+                { key: 'A', val: 'A', text: '果断交差翻篇，“做到 85 分性价比最高”。' },
+                { key: 'B', val: 'T', text: '心里始终梗着那 15 分的瑕疵，忍不住还想返工抠细节。' }
+              ] },
+            { id: 48, dim: 'AT', quick: false, tag: 'A/T · 情绪稳态与自我审视', tagBg: 'bg-neo-orange text-white',
+              text: '做完重大选择后（比如换工作、谈恋爱、选方向），你通常会：',
+              options: [
+                { key: 'A', val: 'A', text: '往前看，很少再去幻想“如果当初选了另一条路会怎样”。' },
+                { key: 'B', val: 'T', text: '很容易反复自我验证，“我当初是不是选错了？有没有更好的？”' }
+              ] },
+
+            // === 深度校准：恋爱死穴 / 高压黑化 / 社交防线 / 搞钱价值观 (12题, 4选1) ===
+            { id: 49, dim: 'EXTRA_LOVE_END', quick: true, tag: '校准 · 恋爱死穴清算', tagBg: 'bg-electric-red text-white',
+              text: '在亲密关系里，你最容易在以下哪种情况里“彻底死心”？',
+              options: [
+                { key: 'A', val: 'A', text: '攒够了无数次没被察觉到的委屈，但一直忍着没说，最后突然一键清空。' },
+                { key: 'B', val: 'B', text: '发现对方太蠢、太情绪化、或在现实生活里彻底拖我后腿。' },
+                { key: 'C', val: 'C', text: '觉得对方太压抑、控制欲太强，把我的快乐和自由全榨干了。' },
+                { key: 'D', val: 'D', text: '发现对方根本不愿陪我沟通、不给情绪价值，像在跟木头谈恋爱。' }
+              ] },
+            { id: 50, dim: 'EXTRA_LOVE_HABIT', quick: true, tag: '校准 · 自虐式恋爱习惯', tagBg: 'bg-electric-red text-white',
+              text: '你最真实的“自虐式恋爱习惯”是哪一种？',
+              options: [
+                { key: 'A', val: 'A', text: '明明难过得要死，却习惯性装大度、演温柔，赌对方会不会自己猜到。' },
+                { key: 'B', val: 'B', text: '明明爱得很深，却怕失控显得自己很蠢，硬生生把自己憋成冰块。' },
+                { key: 'C', val: 'C', text: '总是忍不住迎合/讨好对方，甚至牺牲自己的底线来换取表面平和。' },
+                { key: 'D', val: 'D', text: '嘴硬心软，一边觉得“他配不上我/好烦”，一边又戒不掉那点拉扯感。' }
+              ] },
+            { id: 51, dim: 'EXTRA_GRIP', quick: true, tag: '校准 · 高压黑化形态', tagBg: 'bg-[#111111] text-[#FFE600]',
+              text: '当你被逼到极限、能量彻底见底时，你最容易出现哪种“失控黑化”？',
+              options: [
+                { key: 'A', val: 'A', text: '突然失控放纵：暴饮暴食、熬夜刷手机、冲动消费或沉溺感官刺激。' },
+                { key: 'B', val: 'B', text: '极度偏执刻薄：变得尖酸挑剔、非黑即白、疯狂想控制周围所有细节。' },
+                { key: 'C', val: 'C', text: '彻底失联自闭：关机拉黑所有人，脑子里循环播放最悲观的灾难结局。' },
+                { key: 'D', val: 'D', text: '情绪火山爆发：平时好说话，炸了以后专挑最戳心窝的狠话往对方身上捅。' }
+              ] },
+            { id: 52, dim: 'EXTRA_FIGHT', quick: true, tag: '校准 · 吵架防御机制', tagBg: 'bg-electric-red text-white',
+              text: '和重要的人发生激烈冲突时，你本能的第一防御姿势是：',
+              options: [
+                { key: 'A', val: 'A', text: '瞬间静音冷处理，躲进防空洞——“别逼我说话，再逼我就更想逃”。' },
+                { key: 'B', val: 'B', text: '切换到冷血辩手模式，摆事实、抓漏洞，把感情局硬生生打成法庭局。' },
+                { key: 'C', val: 'C', text: '强撑着说“没事算了是我不好”，但心里已经给你悄悄记了重重一笔账。' },
+                { key: 'D', val: 'D', text: '当场必须掰扯清楚，越拖越难受，哪怕吵到哭也要拿到一个明确说法。' }
+              ] },
+            { id: 53, dim: 'EXTRA_TRUST', quick: true, tag: '校准 · 信任建立门槛', tagBg: 'bg-cyber-purple text-white',
+              text: '你从“认识一个人”到“真正把后背和脆弱交给他”，最关键的门槛是：',
+              options: [
+                { key: 'A', val: 'A', text: '他必须经受住时间考验，在多次具体小事上都言行一致、没掉过链子。' },
+                { key: 'B', val: 'B', text: '他得先看穿我的面具、懂我那些没说出口的别扭，又不以此评判我。' },
+                { key: 'C', val: 'C', text: '我们三观合拍、节奏舒服，能一起笑一起疯，彼此不搞道德绑架。' },
+                { key: 'D', val: 'D', text: '他本身足够强、情绪稳定且有边界感，让我觉得“靠近他不会受伤”。' }
+              ] },
+            { id: 54, dim: 'EXTRA_SOCIAL', quick: true, tag: '校准 · 社交雷区探测器', tagBg: 'bg-acid-green text-[#111111]',
+              text: '哪种人只要跟你相处半小时，就会在你心里响起最高级别防空警报？',
+              options: [
+                { key: 'A', val: 'A', text: '边界感为零、爱打听隐私、动不动就强行给你指点人生的“好心人”。' },
+                { key: 'B', val: 'B', text: '满嘴跑火车、吹牛画饼、情绪大起大落且极不靠谱的戏精。' },
+                { key: 'C', val: 'C', text: '精致利己、只索取不付出、把别人善意当成理所当然的吸血鬼。' },
+                { key: 'D', val: 'D', text: '高傲刻薄、喜欢靠贬低别人找存在感、开不起玩笑的玻璃心暴君。' }
+              ] },
+            { id: 55, dim: 'EXTRA_WORK_DRIVE', quick: true, tag: '校准 · 职场搞钱内驱力', tagBg: 'bg-klein-blue text-white',
+              text: '关于工作和搞钱，真正能让你长期燃起斗志的核心燃料是：',
+              options: [
+                { key: 'A', val: 'A', text: '绝对的自主权和自由度——别天天盯梢管我，让我用自己的方式赢。' },
+                { key: 'B', val: 'B', text: '清晰可见的回报、稳定增长的资产，以及“掌控未来底牌”的安全感。' },
+                { key: 'C', val: 'C', text: '意义感和成就感——我觉得这件事真的有价值、能影响别人或留下作品。' },
+                { key: 'D', val: 'D', text: '高手过招的刺激感——能和聪明靠谱的伙伴一起啃下硬骨头。' }
+              ] },
+            { id: 56, dim: 'EXTRA_WORK_DRAIN', quick: false, tag: '校准 · 职场致死消耗', tagBg: 'bg-klein-blue text-white',
+              text: '以下哪一种工作/学习状态最容易让你在三个月内彻底崩溃摆烂？',
+              options: [
+                { key: 'A', val: 'A', text: '天天填表汇报、无意义内卷、规则繁琐僵化、全在干一眼望到头的机械活。' },
+                { key: 'B', val: 'B', text: '目标朝令夕改、全员靠感觉瞎干、领导情绪化甩锅、毫无秩序可言。' },
+                { key: 'C', val: 'C', text: '办公室政治拉帮结派、天天需要假笑迎合、人际关系比干活累十倍。' },
+                { key: 'D', val: 'D', text: '长期孤军奋战、没人认可也没有反馈，干完跟没干一样毫无回响。' }
+              ] },
+            { id: 57, dim: 'EXTRA_MONEY', quick: false, tag: '校准 · 消费与安全感', tagBg: 'bg-neo-orange text-white',
+              text: '你对钱和消费的隐秘态度更接近于：',
+              options: [
+                { key: 'A', val: 'A', text: '攒够底仓才有底气对烂人烂事说“不”，宁愿抠自己也不想失控负债。' },
+                { key: 'B', val: 'B', text: '日常挺克制，但一旦碰到真正击中心头好/能提升体验的东西就会秒冲。' },
+                { key: 'C', val: 'C', text: '钱是用来换取当下快乐、自由和情绪救赎的工具，省到压抑就没意思了。' },
+                { key: 'D', val: 'D', text: '极其看重“投入产出比”，为智商税买单比亏钱本身更让我难受。' }
+              ] },
+            { id: 58, dim: 'EXTRA_CRUSH', quick: false, tag: '校准 · 隐秘心动开关', tagBg: 'bg-electric-red text-white',
+              text: '你最容易被对方身上哪一个瞬间瞬间击中、彻底破防？',
+              options: [
+                { key: 'A', val: 'A', text: '我还没开口，他就精准接住了我话里没说完的情绪和小心思。' },
+                { key: 'B', val: 'B', text: '在所有人乱成一锅粥时，他极其冷静靠谱地把事情一把兜住了。' },
+                { key: 'C', val: 'C', text: '他眼里有光、活得鲜活洒脱，毫不费力就撞碎了我原本的沉闷节奏。' },
+                { key: 'D', val: 'D', text: '他聪明锐利、有自己的原则底线，却独独在我面前露出了柔软和偏爱。' }
+              ] },
+            { id: 59, dim: 'EXTRA_BOUNDARY', quick: false, tag: '校准 · 边界感真相', tagBg: 'bg-cyber-purple text-white',
+              text: '如果一个平时对你很好的人提出了让你非常为难的请求：',
+              options: [
+                { key: 'A', val: 'A', text: '咬牙硬接，事后疯狂内耗后悔“我当初为什么不直接拒绝啊”。' },
+                { key: 'B', val: 'B', text: '直接摊牌说“这个我做不到”，帮不了反而不想给对方虚假期待。' },
+                { key: 'C', val: 'C', text: '看情况折中：能帮一小半就帮一小半，守住自己的核心底线。' },
+                { key: 'D', val: 'D', text: '先拖延一下装忙缓冲，实在躲不过去再硬着头皮给个委婉答复。' }
+              ] },
+            { id: 60, dim: 'EXTRA_GROWTH', quick: false, tag: '校准 · 当前人生卡点', tagBg: 'bg-acid-green text-[#111111]',
+              text: '回头看过去一年，你觉得自己最大的一次“自我消耗”来源是：',
+              options: [
+                { key: 'A', val: 'A', text: '想得太多、行动太慢，把 80% 的精力都浪费在预演根本没发生的坏事上。' },
+                { key: 'B', val: 'B', text: '对别人太宽容、对自己太苛刻，总想扛下根本不属于我的课题。' },
+                { key: 'C', val: 'C', text: '三分钟热度或逃避硬仗，在舒适区里一边清醒地焦虑一边继续拖延。' },
+                { key: 'D', val: 'D', text: '心太硬、防备太厚，明明很渴望连接却总是先一步把人推开。' }
+              ] }
         ];
 
         // ============================================================
-        // 2. 完整 16 种人格的犀利剖析词库
+        // 2. 荣格 8 大认知功能字典
+        // ============================================================
+        const COGNITIVE_FUNCS = {
+            Ni: { name: '内倾直觉 Ni', tag: '洞察/终局预演', color: '#8B5CF6',
+                  desc: '像后台静默运行的趋势引擎，擅长从碎片里直接“压缩”出本质结论与未来走向，常有“我说不清理由但我知道一定会发生”的直觉。' },
+            Ne: { name: '外倾直觉 Ne', tag: '发散/脑洞连接', color: '#FF6B00',
+                  desc: '把一个点瞬间爆炸成十条可能性路线，极其擅长跨界联想、头脑风暴和嗅出新机会，但也容易因此分心和厌倦重复。' },
+            Si: { name: '内倾实感 Si', tag: '记忆/经验锚点', color: '#0047FF',
+                  desc: '内置一座高分辨率个人档案馆，能精准调用过往细节、身体感受与有效经验来核验当下，是极致靠谱和稳定感的来源。' },
+            Se: { name: '外倾实感 Se', tag: '当下/感官捕捉', color: '#FF2A5F',
+                  desc: '对真实世界的声色、氛围、局势变化极度敏锐，信奉“眼见为实、立刻行动”，在危机现场和即时体验里拥有顶配反应力。' },
+            Ti: { name: '内倾思考 Ti', tag: '解构/内在逻辑', color: '#111111',
+                  desc: '脑内自带严密的原理检验机，任何说法都必须拆开验证是否自洽，厌恶逻辑漏洞和人云亦云，追求“真正懂了”而不是“听起来对”。' },
+            Te: { name: '外倾思考 Te', tag: '效率/系统执行', color: '#0047FF',
+                  desc: '把目标拆解为可量化指标、流程与资源配置，信奉结果说话和最优路径，擅长在混乱局面里快速拉起秩序并推进落地。' },
+            Fi: { name: '内倾情感 Fi', tag: '真我/内在价值', color: '#FF2A5F',
+                  desc: '内心有一套绝不妥协的道德与审美标尺，对伪善和违心极其敏感，情感深沉且高度私人化，只为真正认同的人和事燃烧。' },
+            Fe: { name: '外倾情感 Fe', tag: '共情/场域和谐', color: '#00E676',
+                  desc: '像一根全向情绪雷达，秒懂空气里的尴尬、委屈与期待，天生驱动自己去安抚关系、对齐情绪温度并维系群体和谐。' }
+        };
+
+        // ============================================================
+        // 3. 16 种人格全维度深度剖析词库（10 大维度全覆盖）
         // ============================================================
         const PROFILES = {
             INFJ: {
+                archetype: '提倡者', rarity: '~1.5% 稀有', stack: ['Ni', 'Fe', 'Ti', 'Se'],
                 title: '披着天使外衣的清醒悲观主义者',
-                core: '温柔是教养，冷漠才是出厂设置。你的大脑后台永远在冷冰冰地扫描人性，能一眼看穿别人的虚伪与算计，只是懒得戳破。骨子里藏着极致的“精神洁癖”和隐形傲慢——你不是怕合群，你是觉得大多数人的人生剧本都太无聊了。',
-                love: '爱上的是自己脑补的完美剧本，而不是眼前的大活人。极其擅长哑巴式委屈累积和“静音式处决”（Door Slam）：心里扣完分的那一秒，连吵架都嫌浪费能量，直接把对方在精神上埋葬。渴望被彻底看穿，真遇到懂你的人又恐慌后退。',
-                attract: 'ENTP / ENFP（借对方的混沌生命力打破你的沉闷），或同样冷峻深邃的 INTJ。',
-                avoid: '情感黑洞型回避人格或NPD——你总把对方的冷漠误读为“值得被拯救的破碎灵魂”。'
+                oneLiner: '你不是软弱好说话，你是懒得跟没必要的人浪费生命——温柔是你的教养，冷漠才是你的出厂设置。',
+                surface: '温和、善解人意、有分寸感、像个安静又体贴的“树洞”。别人总觉得你脾气很好、很容易亲近。',
+                core: '大脑后台永远在冷冰冰地扫描人性，能一眼看穿对方的虚伪、算计与脆弱，只是懒得戳破。骨子里藏着极致的“精神洁癖”和隐形傲慢——你不是怕合群，你是觉得大多数人的剧本太浅了。',
+                crush: '极度慢热但一击致命。外在条件很难让你真正心动，唯有“他居然看穿了我没说出口的那句话”这种灵魂共振瞬间，才会让你防线瞬间崩塌。',
+                conflict: '平时习惯性退让、替对方找借口，但心里在冷酷扣分。一旦扣到 0 分，不会大吵大闹，而是直接启动“静音式处决（Door Slam）”——连解释都嫌浪费能量。',
+                love: '容易爱上自己脑补的“理想化剧本”，而不是眼前有瑕疵的大活人。一边渴望被彻底看穿，真遇到懂你的人又恐慌后退，怕赤裸的自己让对方失望。',
+                attract: 'ENTP / ENFP（借对方的混沌生命力撞开你的沉闷外壳），或同样冷峻深邃的 INTJ。',
+                avoid: '情感黑洞型回避人格或 NPD——你总容易把对方的冷漠误读为“值得被拯救的破碎灵魂”。',
+                workStrength: '心理/咨询、内容策划、产品战略、研究写作、品牌叙事、用户洞察——凡是“需要把人性与长线规律翻译出来”的赛道你都是降维打击。',
+                workDrain: '毫无意义的机械内卷、尔虞我诈的办公室政治、只看短期 KPI 却违背你价值观的功利环境。',
+                workTrap: '完美主义导致拖延；容易把同事/领导的情绪垃圾扛到自己肩上，干着干着就默默内耗辞职。',
+                loop: { label: 'Ni - Ti 死循环', desc: '跳过 Fe（不再与真实的人连接），关在房间里用直觉加冰冷逻辑反复推演最坏结局，越想越觉得“全员虚伪、人生无意义”，迅速陷入冷漠自闭。' },
+                grip: { label: 'Se 劣势劫持', desc: '压力炸裂时突然失去长远掌控感，转而疯狂沉溺当下感官刺激：暴饮暴食、熬夜刷屏、冲动购物、对一点声音或整洁细节莫名暴躁。' },
+                socialRole: '人群里的“隐形观察员 + 局外人”，哪怕笑得很开心，灵魂也总有 30% 抽离在天花板上看着全场演戏。',
+                socialTrigger: '没边界感地打听隐私、满嘴虚伪客套却以为能糊弄你、以及把你的克制当成好欺负。',
+                growth: [
+                    '把“等你猜”改成“直说 60%”：委屈刚攒到 3 分时就用平静的事实句说出来，别等攒到 100 分直接炸掉关系。',
+                    '用身体打断 Ni-Ti 脑内风暴：陷入过度分析时，强制去散步、洗个热水澡或做件 10 分钟能摸到结果的实物小事。',
+                    '允许自己拥有“自私的配额”：每周划出固定时段只取悦自己，把“拯救别人的课题”从你的待办清单里删掉。'
+                ]
             },
             INTJ: {
+                archetype: '建筑师', rarity: '~2.1% 稀有', stack: ['Ni', 'Te', 'Fi', 'Se'],
                 title: '用逻辑当防弹衣的高智商孤狼',
-                core: '你活在未来和效率里，把人际交往当成一道需要计算投入产出比的数学题。你痛恨蠢人、无效社交和失控感。表面看起来波澜不惊，其实心里早就给周围每个人判完了死刑——只不过懒得宣读判决书。',
-                love: '在感情里像一个高冷的AI客服：你把“我爱你”翻译成“我已经帮你优化了人生路线”，却憋不出一句废话般的哄人情话。你最怕自己在爱情里失去理智，一旦动心反而会疯狂压抑思念，硬生生把自己和伴侣一起冻死在逻辑冰窖里。',
-                attract: 'ENFP / ENTP（能撞开你防空洞的鲜活异类），或默契极高的 INFJ。',
-                avoid: '极度情绪化、不讲逻辑且需要全天候高浓度哄劝的依赖型伴侣。'
+                oneLiner: '你不是没有感情，你只是把感性锁进了保险柜，只把钥匙交给极少数通过了严苛审核的人。',
+                surface: '冷静、克制、效率极高、话不多但每句都直击要害。自带生人勿近的理智气场，容易被误以为冷血傲慢。',
+                core: '大脑永远活在“未来 3 年怎么走最优”的推演里，痛恨蠢人、无效社交和失控感。表面波澜不惊，其实心里早就把周围每个人按能力和格局分完类了——只是懒得宣读判决书。',
+                crush: '极度“慕智、慕稳”。只有那种有独立主见、逻辑在线、情绪不抓马、能与你在高维度平视对话的人，才配拿到你心门的入场券。',
+                conflict: '极度反感情绪化哭闹和翻旧账。你吵架时像在做项目复盘：列事实、找根因、给方案——结果对方更崩溃，觉得你像一台没有温度的机器。',
+                love: '把“我爱你”翻译成“我已经帮你规划好了更优人生路线”，却憋不出一句废话般的哄人情话。一旦动心反而会害怕失控，硬生生把自己和对方冻死在理智冰窖里。',
+                attract: 'ENFP / ENTP（能撞开你防空洞、带来鲜活变量的异类），或默契极高的 INFJ。',
+                avoid: '极度情绪化、不讲逻辑且需要全天候高浓度哄劝的依赖型伴侣。',
+                workStrength: '系统架构、战略规划、科研攻关、投资分析、产品负责人、硬核工程——越是复杂、混乱、需要从零搭建秩序的硬仗越适合你。',
+                workDrain: '低效冗长的无意义会议、靠拍脑袋决策的领导、每天必须假笑社交的纯关系型岗位。',
+                workTrap: '习惯性自己扛完所有关键环节（因为觉得别人做不好）；对不达标的队友缺乏耐心，容易显得居高临下。',
+                loop: { label: 'Ni - Fi 死循环', desc: '跳过 Te（停止对外验证与执行），陷入“我觉得我完全正确但世界全是蠢货”的孤傲执念里，越来越冷峻、排外且拒绝沟通。' },
+                grip: { label: 'Se 劣势劫持', desc: '高压彻底失控时会突然变得极其冲动和感官化：暴躁易怒、报复性熬夜/消费/吃喝，或者突然沉迷于无关紧要的外部琐碎刺激。' },
+                socialRole: '高效率的“问题终结者”，不混圈子，只和少数高质量灵魂保持长期稳定的低频深度连接。',
+                socialTrigger: '反复问你已经解释过三遍的低级问题、用情绪绑架替代逻辑、以及随意打乱你排好的计划。',
+                growth: [
+                    '练一句“先接情绪再给方案”：亲密关系里，对方倾诉时先说“换我也挺烦的”，忍住 3 分钟别急着做技术分析。',
+                    '刻意保留 10% 的“低效快乐”：每周做一件完全没有 ROI（回报率）但纯属开心的小事，给紧绷的大脑松绑。',
+                    '用小步实验替代完美推演：把脑内 80 分的方案先丢到现实里测试一次，让真实数据帮你省掉一半内耗。'
+                ]
             },
             INFP: {
-                title: '沉溺于自我感动的浪漫受虐狂',
-                core: '内心像一座永远在下雨的哥特式城堡，感受力极强但现实抗击打能力极弱。你厌恶世俗的功利与粗糙，常常在“我觉得自己独一无二”和“我简直是个废物”之间反复横跳，把大量精力耗费在脑内小剧场上。',
-                love: '恋爱全靠滤镜续命，一旦对方露出一丁点俗气或不够体贴，你立刻就在心里演完了一整部心碎悲剧。你嘴上说着要纯粹的爱，实际上极度需要对方无底线地接住你敏感的情绪——否则你就会默默缩回壳里，用冷淡和逃避惩罚对方。',
-                attract: 'ENFJ / ENTJ（能给你强大兜底感和方向感、又不会嫌弃你脆弱的人）。',
-                avoid: '说话直白毒舌、凡事只讲效率与现实利益的冷血实用主义者。'
+                archetype: '调停者', rarity: '~4.4%', stack: ['Fi', 'Ne', 'Si', 'Te'],
+                title: '沉溺于自我感动的浪漫理想主义者',
+                oneLiner: '你嘴上说着随便都行，心里却有一座谁也闯不进、也谁也别想践踏的玻璃堡垒。',
+                surface: '温和、柔软、礼貌、不太爱争抢，像个安静游离在喧嚣之外的文艺灵魂。',
+                core: '感受力强到像没有皮肤，厌恶世俗的功利与粗糙。内心常常在“我觉得自己独一无二、看透本质”和“我简直是个毫无用处的废物”之间反复横跳，把大半电量耗在了脑内小剧场上。',
+                crush: '爱得极深且自带十级滤镜。对方一个小细节、一段真诚的眼神或一句戳中你价值观的话，就能让你在脑海里演完一整部宿命电影。',
+                conflict: '极度害怕正面冲突和被误解，一吵架就本能地想缩回壳里用沉默/逃避自我保护，或者反复自责、越想越委屈。',
+                love: '恋爱全靠精神纯度续命。一旦对方露出一丁点俗气、敷衍或不够体贴，你立刻在心里悄悄心碎；你极度需要对方稳稳接住你的敏感，却又常常不好意思直接说出需求。',
+                attract: 'ENFJ / ENTJ（能给你强大兜底感和方向感、又尊重你内心世界的人）。',
+                avoid: '说话直白毒舌、凡事只讲效率与现实利益的冷血实用主义者。',
+                workStrength: '写作、设计、艺术创意、心理教育、内容编辑、独立创作、人文社科研究——能让你表达真实价值和审美的领域才能激活你。',
+                workDrain: '高度功利的数据内卷、需要不断违心推销/讨好的环境、把人当成螺丝钉的僵化制度。',
+                workTrap: '想法天花乱坠但落地执行严重拖延；一旦遇到现实阻力或负面反馈就瞬间自我怀疑、想彻底摆烂换赛道。',
+                loop: { label: 'Fi - Si 死循环', desc: '跳过 Ne（停止看到新的可能性），反复咀嚼过去的遗憾、尴尬和受伤记忆，把自己困在“为什么我总是这么糟糕”的怀旧哀伤里。' },
+                grip: { label: 'Te 劣势劫持', desc: '被逼到极致时会突然变得异常尖锐、挑剔、控制欲爆棚，用极其冷硬的语气去审判自己和别人的“无能与低效”。' },
+                socialRole: '人群里的“温柔隐身者”，只在觉得 100% 安全、不被评判的人面前才会露出话痨、搞怪和深邃的另一面。',
+                socialTrigger: '居高临下的说教、对弱者缺乏最起码的共情、以及强迫你违背内心价值观去配合演戏。',
+                growth: [
+                    '把“巨大理想”切成“今天 25 分钟”：别等灵感满分才开工，先交出一份 60 分的草稿，行动本身会治愈自我怀疑。',
+                    '学会把需求翻译成直白语言：别指望对方自动读懂你眼里的委屈，试着直接说“我现在只需要你抱一下/听我说”。',
+                    '把“别人的批评”和“我整个人很差”解耦：对方指出的是某件事的漏洞，不是对你灵魂的死刑判决。'
+                ]
             },
             INTP: {
+                archetype: '逻辑学家', rarity: '~3.3%', stack: ['Ti', 'Ne', 'Si', 'Fe'],
                 title: '对人类感情运行机制过敏的旁观者',
-                core: '你的大脑是一台永不关机的服务器，对万物规律充满好奇，唯独对“人类的世俗情绪”感到麻烦。你不是冷血，只是觉得绝大多数感情戏都充满了逻辑漏洞和低级内耗，懒得配合演出。',
-                love: '极其容易在关系里“精神掉线”。吵架时对方想要态度，你却在纠正对方论证里的逻辑谬误。一旦伴侣要求太多情绪反馈、报备或生活琐碎，你会瞬间感到窒息，恨不得直接拔掉网线躲进自己的思维宇宙里。',
-                attract: 'ENTJ / ENFJ / INFJ（既能跟上你的脑洞，又不会用琐碎情绪把你淹没的人）。',
-                avoid: '控制欲强、日程表排满、且每天需要高频“你爱不爱我”确认的伴侣。'
+                oneLiner: '你的大脑是一台永不关机的超级服务器，唯独懒得给“低效的世俗情绪戏”分配算力。',
+                surface: '随和、佛系、有点呆萌或疏离，对八卦、攀比和头衔毫无兴趣，看起来好像对什么都无所谓。',
+                core: '对万物底层原理有近乎偏执的好奇心，习惯在脑内搭建严密模型。你不是冷血，只是觉得绝大多数社交客套和情绪拉扯都充满了逻辑漏洞，配合演出实在太累了。',
+                crush: '非常容易被“思路清奇、能接住你冷门脑洞、且完全不黏人”的人吸引。一场聊到凌晨三点的深度对话，比十次浪漫约会都管用。',
+                conflict: '极度容易在吵架时“精神掉线”：对方想要你的态度和安抚，你却在认真纠正对方论证里的逻辑谬误，堪称火上浇油大师。',
+                love: '习惯用理智分析感情，甚至在恋爱里也需要巨大的独立思维空间。一旦伴侣高频查岗、索要情绪确认或堆满生活琐碎，你会瞬间感到窒息并想拔网线逃走。',
+                attract: 'ENTJ / ENFJ / INFJ（既能跟上你的思维跳跃，又不会用琐碎情绪把你淹没的人）。',
+                avoid: '控制欲强、日程表排满、且每天需要高频确认“你到底爱不爱我”的紧绷伴侣。',
+                workStrength: '算法/研发、科研探索、数据分析、架构设计、哲学/技术写作、独立产品——需要极致逻辑拆解和创新破局的地方是你的主场。',
+                workDrain: '重复枯燥的行政填表、死板的打卡流程、靠站队拍马屁而不是靠实力说话的团队。',
+                workTrap: '在“想到一个绝妙方案”时就觉得大功告成，对最后 20% 的收尾、润色和落地毫无耐心，容易烂尾。',
+                loop: { label: 'Ti - Si 死循环', desc: '跳过 Ne（停止吸收新信息），把自己锁在旧逻辑和舒适区里反复空转，既不想出门也不想尝试新可能，变得越来越懒散固执。' },
+                grip: { label: 'Fe 劣势劫持', desc: '压力炸裂时会突然对“别人是不是讨厌我/孤立我”极其敏感，变得情绪失控、渴望被认可，或者突然爆发压抑已久的委屈。' },
+                socialRole: '群聊里的“冷面神评手”，平时潜水装死，偶尔冒出来一句精准到可怕的吐槽或硬核解答。',
+                socialTrigger: '强行用权威压你而不是用逻辑说服你、废话连篇抓不住重点、以及剥夺你的独处时间。',
+                growth: [
+                    '给每个好点子绑一个“最小成品期限”：哪怕粗糙到 60 分，也要把它变成可交付的东西，而不是只留在脑海里。',
+                    '亲密关系里别赢了辩论输了人：遇到情绪问题时先给一个简单拥抱或回应，再决定要不要讨论逻辑。',
+                    '主动把你脑内的精妙模型“翻译成大白话”分享给外部世界，你会收获意想不到的认可与机会。'
+                ]
             },
             ENFJ: {
+                archetype: '主人公', rarity: '~2.5%', stack: ['Fe', 'Ni', 'Se', 'Ti'],
                 title: '把拯救世界当KPI的温柔控制狂',
-                core: '你是天生的社交润滑剂和情绪发电站，习惯用灿烂的笑容和体贴照顾所有人。但你的善意背后藏着极强的“全能自恋”——你渴望被需要、被崇拜，并潜意识里想按照自己的理想模板去“改造”身边的人。',
-                love: '在感情里最容易把“付出”演成“道德绑架”。你掏心掏肺、替对方安排好一切，但如果对方没按你的剧本成长或回报同等的爱，你就会瞬间爆发出强烈的幻灭感与委屈：“我都为你牺牲这么多了，你怎么还不开窍？”',
+                oneLiner: '你习惯用耀眼的温度照亮所有人，却常常忘了——你也是需要被无条件接住的小孩。',
+                surface: '热情、周到、极富感染力、天生有领袖和凝聚集体的魅力，好像永远能量满满、永远在替别人着想。',
+                core: '拥有雷达级的情绪洞察力，但善意背后往往藏着隐形的“全能感”——你渴望被需要、被崇拜，并下意识想按照你心中的理想模板去“引导和改造”身边的人。',
+                crush: '容易被“有潜力、内心敏感、需要你拉一把”的人吸引，自带一种深情的“宿命拯救者”滤镜。',
+                conflict: '平时最怕撕破脸，习惯用高情商协调过去；但当对方彻底无视你的付出时，你积压的委屈会瞬间爆发成强烈的幻灭与控诉。',
+                love: '在感情里极易把“无底线付出”演成隐性压力：“我都为你牺牲安排这么多了，你怎么还是不听劝？”一旦对方拒绝被“优化”，你就会觉得自己不被珍惜。',
                 attract: 'INFP / ISFP（需要你的光），或能与你并肩高阶共振的 INTJ / INFJ。',
-                avoid: '只想白嫖你情绪价值、从不给出正面回馈的冷漠利己主义者。'
+                avoid: '只想白嫖你情绪价值、从不给出正面回馈的冷漠利己主义者。',
+                workStrength: '团队管理、教育培训、公关品牌、咨询顾问、产品/运营负责人、人力与组织发展——需要点燃人心与统筹全局的地方你天生发光。',
+                workDrain: '冷冰冰毫无协作的孤岛工作、价值感缺失的纯机械执行、互相踩踏缺乏信任的恶性竞争。',
+                workTrap: '揽下太多不属于自己的责任和别人的烂摊子，直到精力彻底透支；太在意周围人的评价而不敢果断做“得罪人但正确”的决定。',
+                loop: { label: 'Fe - Se 死循环', desc: '跳过 Ni（停止深度自省），疯狂用社交、讨好、忙碌和外部刺激填满日程，只为了逃避独处时涌上来的空虚与自我怀疑。' },
+                grip: { label: 'Ti 劣势劫持', desc: '极度崩溃时会突然变得冷漠、挑剔、吹毛求疵，用冰冷刻薄的逻辑去否定所有人的动机，包括疯狂批判自己。' },
+                socialRole: '永远的“氛围粘合剂 + 灵魂导师”，几乎没人讨厌你，但真正能看见你疲惫的人却少之又少。',
+                socialTrigger: '恩将仇报、冷漠自私、当众破坏团队和谐，以及把你的真心付出当成理所当然。',
+                growth: [
+                    '戒掉“改造伴侣/朋友的冲动”：把“为你好”换成“你需要我怎么帮你？如果不需要我就陪着你”。',
+                    '每周给自己留至少 3 小时“不回消息、不照顾任何人情绪”的彻底离线独处。',
+                    '练习接受“不是所有人都需要喜欢我”，把能量精准留给同样愿意回馈你的人。'
+                ]
             },
             ENTJ: {
+                archetype: '指挥官', rarity: '~1.8% 稀有', stack: ['Te', 'Ni', 'Se', 'Fi'],
                 title: '把亲密关系当并购案的铁血暴君',
-                core: '效率、掌控、赢，是你的底层代码。你受不了平庸、拖延和软弱，看世界像在看一张等待被攻克的战略地图。你的自信极具压迫感，但同时也让你极难真正放下防备去依赖任何人。',
-                love: '嘴上说爱得深沉，行动上却像在带下属做项目复盘。你会忍不住嫌弃伴侣不够上进、情绪太脆弱、做事效率低。对你来说，最难的不是征服一个人，而是学会闭嘴、接受对方的“不完美”和“没用”。',
-                attract: 'INTP / INFP（能中和你锐气、提供柔软或奇思妙想的灵魂）。',
-                avoid: '同样强势控制欲爆棚、事事都要跟你争夺主导权的硬碰硬选手。'
+                oneLiner: '你天生想掌控全局、赢下硬仗——对你来说最难的不是征服世界，而是学会放下铠甲。',
+                surface: '果断、自信、气场强大、目标感极其清晰，说话掷地有声，走到哪里都自带“拿结果”的压迫感。',
+                core: '效率、掌控、赢，是你的底层代码。你受不了平庸、拖延和无休止的内耗，看世界像看一张等待攻克的战略地图。但极强的防御也让你很难真正示弱和依赖任何人。',
+                crush: '容易被两种人击中：要么是能与你并肩开疆拓土的强者，要么是温柔通透、能瞬间卸下你一身戾气的柔软灵魂。',
+                conflict: '吵架追求“速战速决、谁对听谁”，最烦对方哭哭啼啼绕圈子不解决问题，说话一急很容易像训下属一样把对方伤得体无完肤。',
+                love: '嘴上爱得深沉，行动上却像在带对方做季度 OKR 复盘。你忍不住想督促对方更上进、更高效——却忘了伴侣要的是你的偏爱，不是你的绩效考核。',
+                attract: 'INTP / INFP（能中和你的锐气、提供柔软或奇思妙想的灵魂）。',
+                avoid: '同样控制欲爆棚、事事都要跟你争夺主导权的硬碰硬选手。',
+                workStrength: '创业/高管、项目管理、战略咨询、投融资、商业拓展、工程统筹——越是有挑战、有明确胜负标准的大场面越能让你燃起来。',
+                workDrain: '毫无进取心的躺平团队、权责不清的推诿扯皮、没有晋升和决策空间的打杂岗位。',
+                workTrap: '习惯用自己的高标准要求所有人，忽略了情绪温度导致团队压力过大或悄悄离场；过度工作透支身体。',
+                loop: { label: 'Te - Se 死循环', desc: '跳过 Ni（停止停下来思考长远方向），陷入疯狂追求短期胜利、加码冲刺和感官刺激的盲目亢奋里，越来越急躁冲动。' },
+                grip: { label: 'Fi 劣势劫持', desc: '彻底挫败时会突然被平时压抑的脆弱淹没：觉得自己极度孤独、没人理解、所有努力都没意义，陷入罕见的自我否定和情绪崩溃。' },
+                socialRole: '人群里的“拍板决策者 + 领航员”，能快速帮你把混乱理顺，但不擅长无意义的客套闲聊。',
+                socialTrigger: '做事拖泥带水不守信用、反复找借口甩锅、以及在关键问题上毫无逻辑地情绪绑架。',
+                growth: [
+                    '学会把“你应该怎么做”换成“需要我给建议，还是只听你说？”——忍住当人生导师的本能。',
+                    '在绝对安全的人面前主动示弱一次，你会发现卸下铠甲并不会让你变弱，反而会让你更有力量。',
+                    '把健康、睡眠和情绪恢复当成你人生战略里最高优先级的 KPI 来执行。'
+                ]
             },
             ENFP: {
+                archetype: '竞选者', rarity: '~8.1%', stack: ['Ne', 'Fi', 'Te', 'Si'],
                 title: '披着小太阳外衣的顶级逃兵',
-                core: '看似热情洋溢、人见人爱、脑子里永远有新点子，其实内核极度容易空虚和三分钟热度。你害怕被无聊吞噬，所以不断用新鲜的刺激和人群来填充自己——但在人群散去后，你的孤独感比谁都深。',
-                love: '极其容易对“有距离感、神秘、难搞”的人上头，把暧昧期的多巴胺误认为宿命真爱。一旦关系进入稳定平淡期，或者对方开始给你上规矩、要确定感，你就会立刻感到喘不过气，本能地想要逃跑。',
-                attract: 'INTJ / INFJ（深沉、克制、像谜一样能不断激起你探索欲的人）。',
-                avoid: '极度墨守成规、生活一成不变且爱查岗管束的枯燥现实派。'
+                oneLiner: '你看起来和谁都能打成一片，但其实你的灵魂极度挑剔——热闹散去后，你的孤独比谁都深。',
+                surface: '热情、灵动、点子多、极具亲和力，是人群里自带光环的“快乐源泉”和故事收集者。',
+                core: '内核极度厌恶一成不变和被规训，用源源不断的新鲜感、灵感和社交去抵抗虚无。你比别人想象的敏锐十倍，甚至早就察觉了对方的小心思，只是懒得撕破脸。',
+                crush: '极易对“有距离感、神秘、内核深沉、难搞”的人瞬间上头，把暧昧期的多巴胺和想象空间误认成宿命真爱。',
+                conflict: '最讨厌沉闷的冷战和死板的翻旧账。一旦觉得关系变得压抑沉重、没有呼吸空间，你的第一本能就是想找借口溜走。',
+                love: '热烈起来像燃放一整晚的烟花，但进入平淡稳定期、或者对方开始上规矩要确定感时，你会瞬间恐慌，反复纠结“我是不是还没看到更适合我的选择？”',
+                attract: 'INTJ / INFJ（深沉、克制、像谜一样能持续激起你探索欲与敬畏感的人）。',
+                avoid: '极度墨守成规、生活一成不变且爱查岗管束的枯燥现实派。',
+                workStrength: '创意策划、品牌营销、自媒体/内容、产品创新、公关、教育/活动运营——需要灵感爆发、跨界连接和感染力的赛道是你的天堂。',
+                workDrain: '枯燥重复的机械录入、严苛压抑的考勤与官僚制度、把所有创意都扼杀在审批流程里的老派公司。',
+                workTrap: '开坑十个、填坑零个；三分钟热度让你极容易在枯燥的中后期失去动力而放弃本来快成功的项目。',
+                loop: { label: 'Ne - Te 死循环', desc: '跳过 Fi（停止听自己内心真正想要什么），疯狂追逐各种新项目、新机会、新社交，忙到飞起却不知道自己到底为什么奔跑。' },
+                grip: { label: 'Si 劣势劫持', desc: '崩溃时会突然变得死板、焦虑、钻牛角尖，死死盯着某个过去的失败细节或身体不适无限放大，彻底失去平时的洒脱。' },
+                socialRole: '天生的“跨圈层连接者”，能把两个完全不搭边的人聊成好朋友，但心里只给极少数人留了真正的门。',
+                socialTrigger: '居高临下的说教、毫无幽默感的死板教条、以及试图用道德和日程把你彻底锁死。',
+                growth: [
+                    '执行“一次只追一个主线任务”原则：把其他突发灵感记进灵感备忘录，等主线落地 80% 再开新坑。',
+                    '别把“平淡稳定”误判为“不爱了”：多巴胺褪去后留下的舒适与信任，才是真正深层关系的开始。',
+                    '给自己建立 2～3 个不费力的小日常锚点（如固定运动、睡前收尾），稳住飞得太高的能量。'
+                ]
             },
             ENTP: {
+                archetype: '辩论家', rarity: '~3.2%', stack: ['Ne', 'Ti', 'Fe', 'Si'],
                 title: '以挑衅和抬杠为乐的混沌魔鬼',
-                core: '规则对你来说是用来打破的，权威是用来嘲讽的。你聪明、嘴毒、脑洞大到离谱，最享受在严肃的场合丢下一颗炸弹看别人跳脚。你看似对什么都不在乎，其实是在用玩世不恭掩盖对平庸的极度厌恶。',
-                love: '在感情里像一只永远喂不饱的猫，既想要伴侣接住你所有荒谬的脑洞和玩笑，又受不了对方太黏人、太沉重。你常常因为“嘴欠”和反复试探底线把真正爱你的人气走，等对方彻底消失了才后知后觉。',
-                attract: 'INFJ / INTJ（既不会被你的疯批吓跑，还能冷静看穿你底牌的高阶对手）。',
-                avoid: 'Glass heart（玻璃心）、开不起玩笑且极度看重世俗礼教的脆弱伴侣。'
+                oneLiner: '你嘴上对什么都玩世不恭，其实心里比谁都清醒——你只是用幽默和反骨来保护自己的骄傲。',
+                surface: '聪明、机灵、嘴毒又有趣，最享受在严肃的场合丢下一颗观点炸弹看别人跳脚。',
+                core: '规则对你来说是用来测试边界的，权威是用来质疑的。你讨厌平庸和装腔作势，脑洞大到能把不相干的事物瞬间串联起来，拥有极强的破局与临场应变能力。',
+                crush: '最容易对“接得住你所有荒谬脑洞、不被你的嘴欠吓跑、甚至还能冷静反杀你”的高阶对手上头。',
+                conflict: '吵架时胜负欲极强，哪怕只是为了证明某个逻辑点，也能一边笑一边把真正爱你的人气到崩溃——事后又后知后觉地懊恼。',
+                love: '像一只好奇心爆棚又怕被拴住的猫：既想要伴侣和你有说不完的新鲜话题，又极度受不了黏糊糊的情绪勒索和毫无波澜的枯燥日常。',
+                attract: 'INFJ / INTJ（既能看穿你的底牌，又稳重深邃到足以让你收敛玩心的对手）。',
+                avoid: '极度玻璃心、开不起任何玩笑且非常看重世俗礼教的脆弱伴侣。',
+                workStrength: '创新产品、商业策略、创业、增长营销、律师/谈判、技术架构、媒体创作——越需要打破常规、靠脑子破局的赛道你越强。',
+                workDrain: '一眼望到头的流水线工作、禁止质疑老板的官僚体系、枯燥繁琐且不允许灵活调整的执行岗。',
+                workTrap: '极其擅长“从 0 到 1”，极其厌烦“从 1 到 100”；总觉得“思路通了就等于干完了”，导致收尾和执行力成为最大短板。',
+                loop: { label: 'Ne - Fe 死循环', desc: '跳过 Ti（放弃冷静独立思考），一味沉迷在嘴炮、表演、迎合观众和制造戏剧效果里，表面风光但内核越来越浮躁空虚。' },
+                grip: { label: 'Si 劣势劫持', desc: '高压崩盘时会突然变得极其悲观、固执、焦虑细节，疯狂担心身体状态或某件旧事重演，整个人瞬间像泄了气的皮球。' },
+                socialRole: '人群里的“观点制造机 + 规则破坏者”，有你在绝不会冷场，但你也常常在不经意间冒犯了玻璃心。',
+                socialTrigger: '不讲逻辑的盲从、动不动就上纲上线、以及强行让你装成乖巧懂事的模样。',
+                growth: [
+                    '在亲密关系里关掉“辩论开关”：当对方难过时，先问自己“我此刻想赢，还是想保住这段关系？”',
+                    '找一个擅长收尾和细节的搭档（或用极简工具），把你从 0 到 1 的神仙点子真正变现成作品。',
+                    '偶尔练习“少说半句绝杀吐槽”，把锋芒留给值得交锋的人和真正的硬仗。'
+                ]
             },
             ISFJ: {
+                archetype: '守卫者', rarity: '~13.8%', stack: ['Si', 'Fe', 'Ti', 'Ne'],
                 title: '咽下所有委屈的隐形殉道者',
-                core: '你是最靠谱的倾听者和照顾者，记性好到能背出别人三年前随口提过的一句话。但你的善良常常没有锋芒——因为太害怕冲突和破坏和谐，你习惯把所有的不公、疲惫和愤怒都死死咽进肚子里。',
-                love: '在关系里像一个不知疲倦的保姆，什么都替对方想好、什么都自己扛。但可怕的是，你所有的付出都在暗中记账。你总期待对方能“主动心疼你”，可你的隐忍反而教会了对方理所当然——直到某天崩溃，连你自己都吓一跳。',
-                attract: 'ESTP / ESFP（能带给你鲜活快乐），或懂得珍惜你细水长流温暖的 ESTJ。',
-                avoid: '自私理所当然、只索取不回馈、把你的退让当成懦弱的消耗型伴侣。'
+                oneLiner: '你的温柔和靠谱撑起了身边人的岁月静好，却常常把所有疲惫和锋芒死死锁在自己心里。',
+                surface: '踏实、细致、靠谱、记性惊人，总是默默记住别人的喜好与生日，是所有人最放心的避风港。',
+                core: '拥有极强的责任感和共情力，但你的善良有时缺乏边界——因为太害怕冲突和破坏和谐，你习惯把所有不公、劳累和不满都咽下去，自己默默消化。',
+                crush: '日久生情型选手。相比浮夸的浪漫，那些在细节里实实在在照顾你、说到做到、尊重你付出的举动最让你动心。',
+                conflict: '极度讨厌正面争执，习惯退让隐忍，但其实心里每一笔账都记得清清楚楚。直到忍无可忍彻底爆发时，连平时最熟悉你的人都会被吓一跳。',
+                love: '容易在关系里变成不知疲倦的“全能管家”，什么都替对方想好扛好，却总期盼对方能主动心疼你。可你的隐忍反而容易教会对方理所当然。',
+                attract: 'ESTP / ESFP（能带给你鲜活快乐和放松感），或懂得珍惜你细水长流温暖的 ESTJ。',
+                avoid: '自私理所当然、只索取不回馈、把你的退让当成好欺负的消耗型伴侣。',
+                workStrength: '医疗护理、检验/质控、行政运营、财务会计、教育支持、人力资源、客户成功——凡是重视严谨、细节、耐心和靠谱执行的工作你都能做到顶尖。',
+                workDrain: '朝令夕改毫无规则的混乱团队、需要不停强硬抢夺资源和撕破脸扯皮的狼性环境。',
+                workTrap: '不好意思拒绝别人的额外请求，结果自己默默加班扛下所有杂活；遇到不公时太晚为自己发声。',
+                loop: { label: 'Si - Ti 死循环', desc: '跳过 Fe（切断与外部的支持连接），用过去的细节和冷冰冰的自我归因反复钻牛角尖，越想越觉得“全是我没做好”或“所有人都在亏欠我”。' },
+                grip: { label: 'Ne 劣势劫持', desc: '极度压力下会突然陷入灾难化联想：把一点小异常无限脑补成最可怕的后果，失眠、焦虑、对一切未知变化极度恐惧。' },
+                socialRole: '圈子里的“定海神针 + 贴心后勤”，有你在大家就觉得踏实，但你往往是最晚被问“你累不累”的那个人。',
+                socialTrigger: '不守信用、粗心大意毁掉你的心血、以及毫无感恩心把你的帮助当义务。',
+                growth: [
+                    '练熟一句话：“我手头的事也满着，这周可能帮不上忙”——拒绝一次不会毁掉关系，反而会赢得尊重。',
+                    '别再让所有付出都“隐形”，适当把你的努力和需求直接讲出来，给对方心疼你的机会。',
+                    '每当大脑开始预演灾难时，问自己：“这件事今天真正发生的证据有几条？”立刻拉回现实。'
+                ]
             },
             ISTJ: {
+                archetype: '物流师', rarity: '~11.6%', stack: ['Si', 'Te', 'Fi', 'Ne'],
                 title: '情感表达严重欠费的移动账本',
-                core: '靠谱、守信、极度尊重规则和事实。你厌恶画大饼和情绪化表演，认为“做到”比“说到”重要一万倍。但也因为太死板和缺乏弹性，你常常把生活过得像一张精确到分钟的Excel表格。',
-                love: '你用“按时发工资、修好坏掉的灯、履行所有承诺”来表达爱，却完全不懂对方为什么非要听一句肉麻情话。一旦伴侣不按你的规则出牌或者情绪失控，你就会陷入彻底的宕机和厌烦。',
-                attract: 'ESFP / ENFP（能把你从刻板的世界里拽出来体验烟火气的人）。',
-                avoid: '毫无边界感、花钱如流水、满嘴跑火车且永远不守时的混沌星人。'
+                oneLiner: '你从不靠嘴吹牛，你用“说到做到、稳如磐石”来证明你在乎一个人。',
+                surface: '严谨、稳重、守时、规则感极强，不爱开空头支票，是团队和家庭里最让人省心的压舱石。',
+                core: '高度信赖可验证的事实、历史经验和清晰逻辑。你厌恶浮夸的表演和情绪化内耗，觉得“把事办成”比说一百句漂亮话都实在——但也因此有时显得固执、缺乏弹性。',
+                crush: '看重长期稳定度和人品细节。浮夸的撩拨只会让你警惕，反而是一个情绪稳定、言行一致、有责任感的人最容易赢得你的真心。',
+                conflict: '最怕对方不讲事实、歇斯底里和翻旧账。你习惯摆证据、讲规则，觉得把问题修好就翻篇了，却常忽略对方当下只想先被安抚。',
+                love: '你用“履行承诺、修好坏灯、提前规划好钱和退路”来表达爱意，却很难理解对方为什么非要听肉麻的情话。记住，偶尔表达一句柔软比你多扛十件事还管用。',
+                attract: 'ESFP / ENFP（能把你从刻板严谨的世界里拽出来体验烟火气与新鲜感的人）。',
+                avoid: '毫无边界感、财务混乱、满嘴跑火车且永远不守时的混沌星人。',
+                workStrength: '财务/审计、法务合规、医学检验、工程质控、项目管理、数据分析、供应链——高标准、重准确、需要长期积累的专业壁垒领域是你的绝对强项。',
+                workDrain: '毫无章法、全靠临时拍脑袋、规则朝令夕改且不守信用的草台班子。',
+                workTrap: '过度依赖旧经验而抗拒必要的新变化；习惯自己默默把脏活累活干完，不擅长包装功劳和向上汇报。',
+                loop: { label: 'Si - Fi 死循环', desc: '跳过 Te（停止对外客观沟通），躲进自己的原则和委屈里越来越固执封闭，认定“世界变坏了、只有我的标准是对的”。' },
+                grip: { label: 'Ne 劣势劫持', desc: '压力彻底超载时，会突然对未来失控产生极强恐慌，脑海里不断闪现各种“万一全砸了怎么办”的灾难剧本。' },
+                socialRole: '值得托付的“靠谱担当”，不爱凑热闹，但真正出事时大家第一个想到的就是你。',
+                socialTrigger: '不守时、临时变卦、满嘴空话画大饼，以及试图强行打破你精心维护的秩序。',
+                growth: [
+                    '在亲密关系里定期给出一句“笨拙但真诚的表达”：比如“今天辛苦了，我很感谢你一直陪着我”。',
+                    '面对新工具和新玩法时，先小范围试点 1 次再决定要不要否定，别直接用旧经验一票否决。',
+                    '把“休息和娱乐”也写进你的计划表里，像完成任务一样认真地允许自己放松。'
+                ]
             },
             ISFP: {
+                archetype: '探险家', rarity: '~8.8%', stack: ['Fi', 'Se', 'Ni', 'Te'],
                 title: '温柔外壳下的极致逃避主义者',
-                core: '你有着细腻的审美和对当下体验的极致追求，表面温和好说话，其实内心有一块谁也别想碰的禁区。你讨厌被规划、被说教，只要感觉压抑，就会像水一样从对方指缝里悄悄溜走。',
-                love: '一旦遇到冲突，你的第一反应不是解决，而是冷处理、消失、装死。你宁愿自己躲起来消化所有难过，也不愿意坐下来把丑话说清楚。你以为这是“不吵架、给彼此空间”，但在伴侣眼里这就是最折磨人的冷暴力。',
-                attract: 'ENFJ / ESFJ / ESTJ（能为你遮风挡雨、又懂得尊重你个人节奏的人）。',
-                avoid: '逼迫你时刻复盘、讲大道理、或者试图改造你生活方式的强势伴侣。'
+                oneLiner: '你从不跟人正面硬刚——只要觉得压抑窒息，你就会像水一样安静地从对方指缝里溜走。',
+                surface: '温和、好相处、审美在线、松弛随性，很少主动去支配或评判别人，让人觉得很舒服。',
+                core: '拥有极其细腻的内心世界和敏锐的当下感受力。你极度珍视个人自由和情绪舒适区，讨厌被规划、被说教、被强行贴标签——外表越佛系，内核越倔强。',
+                crush: '非常吃氛围感、细节温柔和真实纯粹的气质。相比宏大的未来承诺，此时此刻在一起舒不舒服、心跳有没有加速才是你最在乎的。',
+                conflict: '一遇到尖锐冲突或压迫感，本能反应就是冷处理、躲开、装死、甚至直接消失。你以为这是“不吵架给彼此冷静”，但在伴侣眼里却是折磨人的冷暴力。',
+                love: '给足自由时你温柔深情得让人沉溺；一旦对方试图用查岗、说教或紧绷的未来规划绑住你，你哪怕还爱着，也会悄悄把心门关上准备撤退。',
+                attract: 'ENFJ / ESFJ / ESTJ（能为你遮风挡雨、稳住现实底盘又尊重你个人节奏的人）。',
+                avoid: '逼迫你时刻复盘、讲大道理、或强行改造你生活方式的强势控制狂。',
+                workStrength: '视觉设计、摄影剪辑、艺术/手作、医疗技术/实操、护理康复、宠物/美业、产品体验——能直接用手和感官创造美与实物的赛道最滋养你。',
+                workDrain: '满屏 PPT 汇报、钩心斗角的政治斗争、必须时刻扮演强势领导并频繁撕破脸的管理岗。',
+                workTrap: '遇到高压考核或枯燥长线规划容易拖延逃避；不善争抢，导致明明做得不错却常被会吹牛的人抢走功劳。',
+                loop: { label: 'Fi - Ni 死循环', desc: '跳过 Se（脱离当下真实的行动），关起门来凭直觉和情绪越想越悲观，认定“我永远会被束缚/没人真正懂我”，迅速躺平封闭。' },
+                grip: { label: 'Te 劣势劫持', desc: '被逼到忍无可忍时会突然爆发极其冷酷、尖锐、死抠规则和效率的一面，瞬间推翻平时的温柔形象把所有人都吓一跳。' },
+                socialRole: '人群里的“松弛氛围派”，不爱争 C 位，但独特的品味和安静的陪伴总能吸引来真心喜欢你的人。',
+                socialTrigger: '强行给你安排人生、用窒息的控制欲逼问行踪，以及粗俗肤浅地嘲笑你珍视的小爱好。',
+                growth: [
+                    '吵架想逃时发一句“保命台词”：“我现在情绪有点乱，给我 2 小时冷静，今晚 9 点我回来跟你好好聊”——彻底终结冷战误会。',
+                    '用微小的行动锚点对抗拖延：哪怕不想做整件事，先承诺只动 5 分钟，动起来就没那么窒息了。',
+                    '遇到真正踩底线的事时，练习用平静坚定的语气说“我不喜欢这样”，你不需要靠消失来保护自己。'
+                ]
             },
             ISTP: {
+                archetype: '鉴赏家', rarity: '~5.4%', stack: ['Ti', 'Se', 'Ni', 'Fe'],
                 title: '随时准备拔掉电源的冷血手艺人',
-                core: '动手能力极强、情绪极其稳定、边界感厚到像防弹玻璃。你信奉“多说无益，能动手绝不吵吵”，对别人的人生课题毫无兴趣，只关心眼前的事能不能被痛快地搞定。',
-                love: '跟你的恋爱像在跟一只独居的豹子相处——你需要极大的自由空间，一旦对方开始查岗、哭闹、索要情绪价值，你的内心就会立刻拉响警报，毫不犹豫地抽身离场。你不是不爱，只是更爱不受打扰的清净。',
+                oneLiner: '你不是不近人情，你只是对废话过敏——能痛快动手搞定的事，绝不浪费一分钟吵吵。',
+                surface: '冷静、淡定、情绪极稳、话不多但关键时刻极其靠谱，自带一股“遇事不慌”的酷感。',
+                core: '拥有顶级的实操拆解能力和边界感。你活在具体、可控的现实世界里，对别人的人生课题毫无兴趣，只在乎眼前这件事的原理是什么、怎么用最省力的方式把它彻底解决。',
+                crush: '很难靠花言巧语打动，往往是在一起经历具体事件、发现对方独立不黏人、情绪洒脱又很有趣时，悄无声息地上了心。',
+                conflict: '极度反感戏剧化的哭闹和没完没了的复盘。一旦对方开始高频索要情绪反馈或反复追问“你到底怎么想的”，你的大脑会立刻拉响警报并准备拔网线走人。',
+                love: '像一只独居的豹子：爱的时候干脆实在、行动力拉满，但必须保留大片不受打扰的私人领地。伴侣越给空间，你反而越愿意主动靠过来。',
                 attract: 'ESFJ / ESTJ / ENFP（情绪洒脱、不黏人、能和你一起玩转现实世界的人）。',
-                avoid: '戏剧人格、极度缺乏安全感、每天都需要高频情感确认的伴侣。'
+                avoid: '戏剧人格、极度缺乏安全感、每天需要高频情感确认和汇报的伴侣。',
+                workStrength: '工程技术、硬件/软件排障、摄影/器材、精密操作、外科/检验、危机应急、独立手艺——越需要冷静动手、立竿见影解决硬核问题的领域你越封神。',
+                workDrain: '没完没了的形式主义会议、纯靠写假大空报告混日子的岗位、以及全天候被人微管理的环境。',
+                workTrap: '短期应急无人能敌，但对超长线的行政规划、人情维护和情感表达容易嫌麻烦而彻底摆烂。',
+                loop: { label: 'Ti - Ni 死循环', desc: '跳过 Se（减少现实接触），陷入冰冷、多疑的过度推演里，越想越觉得“所有人都是麻烦，我还是一个人待着最好”。' },
+                grip: { label: 'Fe 劣势劫持', desc: '压力彻底破表时会突然失去平时的镇定，变得极度情绪化、委屈暴躁，或者疯狂怀疑周围人是不是都在针对和孤立自己。' },
+                socialRole: '圈子里的“靠谱救火队员”，平时神龙见首不见尾，一旦真出技术/现实难题，你出手三分钟搞定。',
+                socialTrigger: '没完没了的情绪勒索、明知故犯的蠢操作、以及毫无分寸地入侵你的物理与时间边界。',
+                growth: [
+                    '在亲密关系里提前报备“充电需求”：说一句“我今天有点累想安静玩两小时，晚点找你”，就能省掉 90% 的误会。',
+                    '别把“我做了”当成“她肯定懂了”：偶尔把关心直接说出口，哪怕只有简短一句。',
+                    '为自己选一个值得深耕 3 年以上的长期目标，把你顶尖的解决能力复利放大。'
+                ]
             },
             ESFJ: {
+                archetype: '执政官', rarity: '~12.3%', stack: ['Fe', 'Si', 'Ne', 'Ti'],
                 title: '靠别人评价续命的焦虑大管家',
-                core: '热心、周到、极度看重圈子里的和谐与体面。你有着雷达般敏锐的察言观色能力，习惯通过照顾别人来换取存在感和安全感。但你的致命伤在于：太在乎别人怎么看你，导致你常常活在别人的嘴里。',
-                love: '把感情经营得像一场精密的社区服务，生怕漏掉任何细节。但当你得不到对方同样热烈的回应或认可时，你的焦虑就会瞬间炸裂，变成喋喋不休的碎碎念和委屈控诉：“我为你做了这么多，你到底有没有良心？”',
+                oneLiner: '你把所有人都照顾得体面周到，却常常忘了问自己一句：“这些真的是我想要的吗？”',
+                surface: '热心、周到、好说话、极擅长活跃气氛和照顾细节，是朋友聚会和团队里绝对的开心果与大管家。',
+                core: '拥有极其敏锐的察言观色能力，习惯通过照顾别人、维护和谐来换取存在感和安全感。但你的致命伤在于：太在乎别人怎么看你，容易把自我价值外包给周围人的评价。',
+                crush: '容易被那些懂得欣赏你的付出、反馈热烈、在生活里踏实可靠又有礼貌的人打动。',
+                conflict: '平时最怕冷场和撕破脸，但如果付出长期得不到对等回馈，你的焦虑就会瞬间炸成喋喋不休的委屈控诉：“我都为你做到这份上了，你到底有没有心？”',
+                love: '把感情经营得像一场精密的服务，生怕漏掉任何纪念日和细节。但越是这样，一旦对方显得冷淡或敷衍，你就会陷入极大的不安全感和猜疑。',
                 attract: 'ISFP / ISTP（能中和你的紧绷感，让你学会放松享受当下的人）。',
-                avoid: '极度冷漠、不领情、甚至当众不给你面子的高傲毒舌派。'
+                avoid: '极度冷漠、不领情、甚至当众不给你面子的高傲毒舌派。',
+                workStrength: '行政统筹、客户关系、教育培训、人力资源、社群运营、医疗服务、活动执行——需要高情商协调、细致执行和凝聚人心的岗位你如鱼得水。',
+                workDrain: '冷冰冰零互动的纯单机环境、毫无规则可言且互相甩锅撕咬的职场修罗场。',
+                workTrap: '太怕得罪人而不断妥协底线；遇到突发变化或他人负面反馈时，容易把责任全揽到自己头上陷入焦虑。',
+                loop: { label: 'Fe - Ne 死循环', desc: '跳过 Si（失去稳定锚点），不停猜想“他刚才那个眼神是不是不高兴了？大家会不会讨厌我？”，越猜越焦虑、疯狂想通过讨好来补救。' },
+                grip: { label: 'Ti 劣势劫持', desc: '极度委屈崩溃时会突然冷脸翻脸，用极其刻薄挑剔的视角批判对方每一个漏洞，甚至对平时珍视的关系瞬间产生强烈怀疑。' },
+                socialRole: '群里的“组织者 + 气氛担当”，谁过生日、谁遇难事你总是第一个站出来张罗。',
+                socialTrigger: '当众不给面子、冷暴力不回应、以及你掏心掏肺帮忙对方却连句谢谢都没有。',
+                growth: [
+                    '把“别人开不开心”和“我是不是个好人”彻底解耦：别人情绪不好大多是他自己的事，不需要你来买单。',
+                    '每周主动拒绝一件“只是为了面子/怕对方不高兴”的无意义请求，把精力留给真正爱你的人。',
+                    '练习直接提需求，而不是先疯狂付出再默默期待对方读心回报。'
+                ]
             },
             ESTJ: {
+                archetype: '总经理', rarity: '~8.7%', stack: ['Te', 'Si', 'Ne', 'Fi'],
                 title: '自带教导主任气场的控场狂魔',
-                core: '果断、务实、执行力爆表，天生觉得自己有义务纠正周围一切“低效和不合理”的事情。你嘴上直来直去，觉得忠言逆耳，却常常因为语气过于强硬和居高临下，把身边的人训得大气都不敢出。',
-                love: '容易把伴侣当成需要严格管理的“生活合伙人”。你会用最实在的方式给对方撑腰，但也极其容易在日常里对对方指手画脚、要求对方服从你的标准。学会把“你应该”换成“你开心就好”，是你一生的课题。',
-                attract: 'ISFP / INFP（柔软、感性、能帮你卸下盔甲感受温度的人）。',
-                avoid: '同样倔强、不服管教、且做事毫无章法拖你后腿的伴侣。'
+                oneLiner: '你不是爱管闲事，你是真的受不了世界按低效、混乱、不靠谱的方式运行。',
+                surface: '干练、果断、靠谱、执行力爆表，说话直接痛快，走到哪儿都像自带“标准答案”的主心骨。',
+                core: '极度尊重规则、效率、事实和结果。你认为“忠言逆耳、行动为王”，却常常因为语气过于强硬、缺乏缓冲，把身边想接近你的人训得大气都不敢出。',
+                crush: '非常现实清醒，欣赏真诚、踏实、懂分寸、不作不闹的人。你爱上一个人时会用极其具体的现实行动替对方把所有坑填平。',
+                conflict: '最讨厌对方糊弄、逃避责任和情绪化发泄。吵架时你习惯瞬间进入“讲理纠错模式”，往往赢了道理却把对方委屈到哭。',
+                love: '容易把伴侣当成需要严格督促的“生活合伙人”，嘴上说着为你好，行动上却忍不住指手画脚。学会把“你应该”换成“你开心就好”，是你最值钱的一课。',
+                attract: 'ISFP / INFP（柔软、感性、能帮你卸下盔甲感受生活温度的人）。',
+                avoid: '同样倔强强势、不服管教、且做事毫无章法拖你后腿的伴侣。',
+                workStrength: '运营管理、项目管理、财务风控、法务/行政、供应链、销售统筹——需要强执行力、建立制度、保质保量拿结果的岗位你是顶配。',
+                workDrain: '权责混乱、天天空谈情怀却不落地、毫无纪律性的拖延症团队。',
+                workTrap: '习惯用硬标准衡量所有人，容易忽略软性情绪导致他人表面顺从背地抵触；很难真正放权给不够完美的下属。',
+                loop: { label: 'Te - Ne 死循环', desc: '跳过 Si（忽略过往稳健节奏），变得急躁冒进、到处抓新问题新漏洞，试图同时掌控十件事结果精力全面过载。' },
+                grip: { label: 'Fi 劣势劫持', desc: '高压崩盘时会突然被平时压抑的孤独感淹没：觉得自己拼命扛下一切却没人真正体谅，陷入罕见的委屈和自我怀疑。' },
+                socialRole: '团队里的“秩序守护者 + 大家长”，嘴上吐槽得最凶，但真出了事第一个冲上去兜底的还是你。',
+                socialTrigger: '不守规则、反复犯同一个低级错误、遇事推诿甩锅，以及用撒娇哭闹替代解决问题。',
+                growth: [
+                    '批评或提建议前先加 1 句缓冲：“我知道你挺忙的，咱们顺手把这里微调一下”，效果能翻三倍。',
+                    '允许身边人在“不伤大雅的小事”上用他们自己的方式慢慢来，哪怕看起来不如你的方式高效。',
+                    '给自己的感情和生活留出“不需要考核成绩”的松弛时段，去体验纯碎的慢下来。'
+                ]
             },
             ESFP: {
+                archetype: '表演者', rarity: '~8.5%', stack: ['Se', 'Fi', 'Te', 'Ni'],
                 title: '用狂欢掩盖恐慌的享乐主义者',
-                core: '天生的气氛组组长，活在当下的绝对王者。哪里热闹哪里就有你，极度迷恋即时的快乐和感官刺激。但说穿了，你如此害怕冷场和独处，是因为只要安静下来，那种巨大的空虚和焦虑就会立刻扑过来。',
-                love: '爱得热烈、上头快、下头也快。喜欢浪漫、刺激、充满仪式感的关系，但一旦进入沉闷的长期承诺、需要共同扛起枯燥的现实压力时，你就会瞬间觉得无聊透顶，本能地想要转移注意力。',
+                oneLiner: '你活在当下像一束点燃的烟花——唯一害怕的，是狂欢散场后那片突然袭来的安静。',
+                surface: '开朗、有魅力、审美在线、极具感染力，哪里热闹哪里就有你，几乎能和任何陌生人迅速熟络起来。',
+                core: '对即时快乐、美感与现场氛围有极高天赋。你如此厌恶沉闷和独处，是因为一旦安静下来，那种隐隐的空虚感和对未知未来的焦虑就会立刻扑过来。',
+                crush: '爱得坦荡热烈、上头极快。一眼的颜值、氛围感、幽默感或一场酣畅淋漓的体验就能瞬间点燃你。',
+                conflict: '最讨厌压抑沉重的冷战和没完没了的说教。发生矛盾时你更想赶紧哄好翻篇、恢复开心，而不是坐在那里抠两小时逻辑。',
+                love: '热恋期甜蜜浪漫得像偶像剧，但一旦进入枯燥重复的柴米油盐、需要共同面对沉重的长期压力时，你很容易觉得闷透了并本能想转移注意力。',
                 attract: 'ISTJ / ISFJ（能稳稳接住你的跳跃、给你提供安全底座的踏实派）。',
-                avoid: '整天愁眉苦脸、喜欢深挖人性阴暗面、把恋爱谈成哲学研讨会的沉闷伴侣。'
+                avoid: '整天愁眉苦脸、喜欢深挖人性阴暗面、把恋爱谈成沉闷哲学研讨会的伴侣。',
+                workStrength: '公关活动、市场销售、娱乐媒体、时尚美业、设计/摄影、餐饮/旅游、社群主播——能让你直接接触人、创造现场快乐与体验的赛道你光芒万丈。',
+                workDrain: '关在小黑屋里对着枯燥表格枯坐一整天、毫无社交与变化、规则死板压抑的岗位。',
+                workTrap: '花钱和做决定容易受当下情绪驱动，缺乏长期规划和储蓄护城河；遇到枯燥但必须啃的硬骨头容易逃避拖延。',
+                loop: { label: 'Se - Te 死循环', desc: '跳过 Fi（忽略内心真正感受），靠疯狂忙碌、社交、买买买和追求刺激来麻痹自己，表面光鲜但越跑越空虚。' },
+                grip: { label: 'Ni 劣势劫持', desc: '彻底受挫时会突然失去平时的乐观，变得极其悲观多疑，总觉得“一切都会完蛋、命运对我不公”，钻进灾难化幻想里出不来。' },
+                socialRole: '天生的“气氛组组长”，有你在绝不会尴尬冷场，能用最自然的方式把所有人照顾得很开心。',
+                socialTrigger: '装腔作势的严肃说教、死气沉沉爱泼冷水的扫兴鬼，以及把你管得喘不过气。',
+                growth: [
+                    '给钱包和目标加一层“温柔防波堤”：工资/收入到账自动划走 20% 存进不动账户，剩下再痛快享受当下。',
+                    '每周刻意留 1 小时安静独处，不刷手机也不约局，你会发现自己其实没那么害怕安静。',
+                    '找一个长线可累积的本领（哪怕一天只练 20 分钟），让你的魅力拥有越老越香的复利底盘。'
+                ]
             },
             ESTP: {
+                archetype: '企业家', rarity: '~4.3%', stack: ['Se', 'Ti', 'Fe', 'Ni'],
                 title: '把心动当成短期狩猎的现实玩家',
-                core: '胆大、敏锐、行动派中的战斗机，永远在寻找下一个刺激点和赢面。你讨厌拖泥带水和假大空的说教，信奉“人生苦短，先干了再说”。你的魅力在于极致的松弛和荷尔蒙，但也因此让人极难抓住。',
-                love: '极其擅长在暧昧期制造心动与推拉，享受征服的快感。但在你心里，“当下的爽”永远大于“未来的承诺”。一旦伴侣试图用深情、眼泪或沉重的未来规划把你绑住，你会在三秒钟内瞬间下头并潇洒撤退。',
-                attract: 'ISFJ / ISTJ（能提供稳定治愈、又不跟你硬碰硬玩心眼的人）。',
-                avoid: '极度敏感多疑、喜欢反复翻旧账且动不动就提“灵魂共振”的紧绷伴侣。'
+                oneLiner: '你信奉“人生苦短、先干了再说”——极致的松弛和行动力是你的武器，也是别人抓不住你的原因。',
+                surface: '胆大、敏锐、幽默、行动派中的战斗机，在各种复杂场面里都游刃有余，极具荷尔蒙魅力。',
+                core: '拥有顶级的现实嗅觉和临场反应力，厌恶假大空的说教与拖泥带水。你看重“当下有没有赢面、玩得爽不爽”，对束缚、沉重承诺和慢吞吞的内耗毫无耐心。',
+                crush: '极擅长暧昧期的推拉与制造心跳，享受征服的过程；真正能长期留住你的，往往是那种情绪稳定、独立有趣、不让你觉得无聊的人。',
+                conflict: '受不了绕弯子和翻旧账。有问题当场解决，解决完该吃吃该喝喝——如果对方非要陷入长达三天的悲伤内耗，你会瞬间觉得烦躁并抽身离场。',
+                love: '在你心里“当下的鲜活”往往重于“空洞的承诺”。一旦伴侣试图用眼泪、深情或沉重的未来规划把你死死绑住，你会在三秒钟内瞬间下头。',
+                attract: 'ISFJ / ISTJ（能提供稳定治愈的港湾，又不跟你硬碰硬玩心眼的人）。',
+                avoid: '极度敏感多疑、喜欢反复翻旧账且动不动就提“灵魂共振”的紧绷伴侣。',
+                workStrength: '商业拓展、销售谈判、投资交易、危机公关、创业、户外/体育、工程现场——越是节奏快、变化大、直接见真章的战场你越如鱼得水。',
+                workDrain: '慢吞吞的官僚审批、一眼望到头的枯燥行政岗、天天纸上谈兵却不敢下场实干的团队。',
+                workTrap: '低估长期风险和复利价值，容易因为追求短期刺激或过度自信而冲动决策、忽略细节漏洞。',
+                loop: { label: 'Se - Fe 死循环', desc: '跳过 Ti（暂停冷静逻辑核验），沉迷于赢得全场掌声、刺激冒险和社交吹捧里，表面无敌但暗地里正在积累隐患。' },
+                grip: { label: 'Ni 劣势劫持', desc: '当现实彻底失控撞墙时，平时无所畏惧的你会突然变得异常阴沉多疑，反复脑补各种最坏的阴谋论和未来绝境。' },
+                socialRole: '人群里的“破冰王者 + 行动引擎”，只要你想，三分钟就能把一个闷局变成全场焦点。',
+                socialTrigger: '墨迹纠结不行动、虚伪装清高、以及用道德绑架或眼泪来逼你妥协。',
+                growth: [
+                    '每次做大决定前强制给自己设置“24 小时冷静期”：用这 24 小时检查最坏情况和止损线，能帮你避开人生 80% 的大坑。',
+                    '在亲密关系里多给对方一点“可预期的稳定感”，你的行动很可靠，只需再多说一句确定的承诺。',
+                    '把你的行动天赋复利在长期赛道里，学会在“赢一局”之外去布局“赢一整场”。'
+                ]
             }
         };
 
-        // 29/30题专属补刀文案
-        const EXTRA_STAB_29 = {
-            A: '【死心触发器】：你不是突然不爱了，你是把所有刀子都默默接下、攒成了一整座军火库，最后在一瞬间炸毁了整段关系。对方甚至到死都以为自己只犯了一个小错。',
-            B: '【死心触发器】：你在感情里有着残酷的“慕强/慕智”底线。一旦对方在你心里掉价——无论是智商、情绪管理还是现实能力——你的滤镜会碎成渣，连多看一眼都觉得晦气。',
-            C: '【死心触发器】：自由和情绪呼吸权是你的命根子。谁敢用“为你好”或者高密度的控制欲把你捆住，你哪怕心里还有爱，也会本能地咬断绳子连夜逃跑。',
-            D: '【死心触发器】：你最受不了“热脸贴冷屁股”的精神孤岛感。冷战、敷衍和拒绝沟通对你来说就是慢性谋杀，只要确认对方给不了你情绪回馈，你的心就会彻底凉透。'
+        const AT_META = {
+            A: { label: '坚定稳态型', badge: '-A', title: '内核稳如磐石（Assertive）',
+                 desc: '你对自己的判断有稳定的底层信任，不易被外界风吹草动带跑。挫折在你眼里更像需要解决的临时路障，而不是“我这个人很差”的证明。唯一的暗礁在于：有时可能因为过于笃定而忽略身边人细腻的反馈或潜藏的细微漏洞。',
+                 extraGrowth: '【-A 校准建议】：每季主动找 1～2 位你尊重且嘴够直的朋友做一次“盲区体检”，听听那些你平时容易滑过去的细节。' },
+            T: { label: '敏感进取型', badge: '-T', title: '高敏感自我迭代机（Turbulent）',
+                 desc: '你对环境变化、他人情绪和细节瑕疵极其敏锐，内心自带一股“我还可以做得更好”的焦虑引擎。这种特质会让你不断进化、极少自满，但也让你特别容易陷入深夜反刍、后悔内耗和过度自我苛责。',
+                 extraGrowth: '【-T 校准建议】：把深夜突袭的“反刍复盘”统一延后到第二天白天写下来——你会发现 80% 在凌晨两点可怕无比的事，在上午十点其实不过如此。' }
         };
 
-        const EXTRA_STAB_30 = {
-            A: '【自虐习惯】：你明明痛得快要窒息，却还要硬撑着演温柔、装大度，把所有委屈咽进肚子里，只为了赌对方能不能自己发现——但说真的，赌赢的概率不到1%。',
-            B: '【自虐习惯】：你太害怕在爱情里露怯和失控，所以越是爱到骨子里，越是故意板着脸、讲理智、推开对方，最后硬生生把自己憋成了一块没人敢抱的冰。',
-            C: '【自虐习惯】：你总是习惯性用“降低底线、迎合对方”来换取暂时的和平，以为退一步海阔天空，结果退到最后，把自己退进了悬崖边。',
-            D: '【自虐习惯】：你一边清醒地知道对方哪里配不上你、哪里让你烦透了，一边又对那点拉扯感和新鲜感上瘾——你的痛苦，一半是对方给的，另一半是你自己舍不得戒掉。'
+        const EXTRA_STAB = {
+            LOVE_END: {
+                A: '【死心触发器】：你不是突然不爱了，你是把所有刀子都默默接下、攒成了一整座军火库，最后在一瞬间炸毁了整段关系。对方到死都以为自己只犯了一个小错。',
+                B: '【死心触发器】：你在感情里有着残酷的“慕强/慕智”底线。一旦对方在你心里掉价——无论是智商、情绪管理还是现实能力——你的滤镜会碎成渣，多看一眼都觉得晦气。',
+                C: '【死心触发器】：自由和情绪呼吸权是你的命根子。谁敢用“为你好”或者高密度的控制欲把你捆住，哪怕心里还有爱，你也会本能地咬断绳子连夜逃跑。',
+                D: '【死心触发器】：你最受不了“热脸贴冷屁股”的精神孤岛感。冷战、敷衍和拒绝沟通对你来说就是慢性谋杀，只要确认对方给不了回馈，你的心就会彻底凉透。'
+            },
+            LOVE_HABIT: {
+                A: '【自虐习惯】：明明痛得快要窒息，却还要硬撑着演温柔、装大度，把所有委屈咽进肚子里去赌对方能不能猜到——但说真的，赌赢的概率不到 1%。',
+                B: '【自虐习惯】：太害怕在爱情里露怯和失控，所以越是爱到骨子里，越是故意板着脸、讲理智、推开对方，最后硬生生把自己憋成一块没人敢抱的冰。',
+                C: '【自虐习惯】：总习惯用“降低底线、迎合对方”来换取暂时的和平，以为退一步海阔天空，结果退到最后，把自己退进了悬崖边。',
+                D: '【自虐习惯】：一边清醒地知道对方哪里配不上你、哪里让你烦透了，一边又对那点拉扯感和新鲜感上瘾——你的痛苦，一半是对方给的，另一半是你舍不得戒掉。'
+            },
+            GRIP: {
+                A: '【你的真实黑化开关 · 感官失控】：高压见底时你会猛烈切换进“放纵补偿模式”——暴饮暴食、报复性熬夜或冲动消费。记住：这是身体在紧急求救，不是你意志力差。',
+                B: '【你的真实黑化开关 · 尖锐控场】：压力破表时你会变得极度苛刻挑剔，死抠细节、非黑即白。这时候最需要的是立刻暂停做重大决定，先把键盘和手机放一边。',
+                C: '【你的真实黑化开关 · 彻底失联】：逼到极限时会本能地断联自闭，大脑无限循环播放最悲观结局。请至少给信任的人留一句“我需要缓两天”，别彻底切断救生索。',
+                D: '【你的真实黑化开关 · 火山爆发】：平时隐忍越久，炸起来越专挑最痛的地方捅刀子。下次感到胸口发闷时就先离场 15 分钟，别等炸完了再后悔。'
+            },
+            FIGHT: {
+                A: '【冲突反射】：你吵架时的默认皮肤是“防空洞静音”。给双方约好冷静倒计时（比如 2 小时后必复盘），比突然失联管用十倍。',
+                B: '【冲突反射】：一吵架就秒切“冷血辩手模式”。先记住：感情不是法庭，赢了逻辑但输了拥抱，其实是你亏了。',
+                C: '【冲突反射】：表面说“没事算了”，心里已经掏出小本本重重记账。早点把“算了”换成“这件事我真的有点介意”，能救活大半关系。',
+                D: '【冲突反射】：你是典型的“必须当场翻篇派”，憋着过夜会内伤。如果对方需要冷静，记得把“现在谈”改成约好明确时间再谈。'
+            }
         };
 
         // ============================================================
-        // 3. 状态管理与核心交互逻辑
+        // 4. 运行状态与交互逻辑
         // ============================================================
+        let selectedMode = 'pro'; // 'pro' (60) | 'quick' (32)
+        let activeQuestions = [];
         let currentIndex = 0;
-        let answers = {};
+        let answers = {}; // { qId: { val, weight } }
         let isTransitioning = false;
 
         const viewHome = document.getElementById('view-home');
         const viewQuiz = document.getElementById('view-quiz');
         const viewResult = document.getElementById('view-result');
 
+        const modePro = document.getElementById('mode-pro');
+        const modeQuick = document.getElementById('mode-quick');
         const btnStart = document.getElementById('btn-start');
         const btnPrev = document.getElementById('btn-prev');
+        const btnBackHome = document.getElementById('btn-back-home');
         const btnRestart = document.getElementById('btn-restart');
-        const btnCopy = document.getElementById('btn-copy');
+        const btnCopyFull = document.getElementById('btn-copy-full');
+        const btnCopyShort = document.getElementById('btn-copy-short');
 
         const quizCard = document.getElementById('quiz-card');
         const quizStageText = document.getElementById('quiz-stage-text');
         const quizCurrentNum = document.getElementById('quiz-current-num');
+        const quizTotalNum = document.getElementById('quiz-total-num');
         const quizProgressBar = document.getElementById('quiz-progress-bar');
         const quizDimensionTag = document.getElementById('quiz-dimension-tag');
+        const quizHintText = document.getElementById('quiz-hint-text');
         const quizQuestionText = document.getElementById('quiz-question-text');
         const quizOptionsContainer = document.getElementById('quiz-options-container');
 
-        // 开始测试
+        function setMode(mode) {
+            selectedMode = mode;
+            modePro.classList.toggle('active', mode === 'pro');
+            modeQuick.classList.toggle('active', mode === 'quick');
+        }
+        modePro.addEventListener('click', () => setMode('pro'));
+        modeQuick.addEventListener('click', () => setMode('quick'));
+
         btnStart.addEventListener('click', () => {
+            activeQuestions = selectedMode === 'pro' ? QUESTIONS : QUESTIONS.filter(q => q.quick);
             answers = {};
             currentIndex = 0;
+            quizTotalNum.textContent = activeQuestions.length;
             viewHome.classList.add('hidden');
             viewResult.classList.add('hidden');
             viewQuiz.classList.remove('hidden');
             renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // 上一题
         btnPrev.addEventListener('click', () => {
             if (isTransitioning || currentIndex === 0) return;
             currentIndex--;
             renderQuestion();
         });
 
-        // 重新测试
+        btnBackHome.addEventListener('click', () => {
+            viewQuiz.classList.add('hidden');
+            viewHome.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
         btnRestart.addEventListener('click', () => {
-            answers = {};
-            currentIndex = 0;
             viewResult.classList.add('hidden');
             viewHome.classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // 渲染当前题目
         function renderQuestion() {
-            const q = QUESTIONS[currentIndex];
-            const progress = ((currentIndex + 1) / QUESTIONS.length) * 100;
+            const q = activeQuestions[currentIndex];
+            const progress = ((currentIndex + 1) / activeQuestions.length) * 100;
 
             quizCurrentNum.textContent = currentIndex + 1;
             quizProgressBar.style.width = `${progress}%`;
 
-            // 动态切换进度条颜色与文案彩蛋
-            if (progress <= 30) {
-                quizStageText.textContent = '热身中，别装，凭直觉选';
-                quizStageText.className = 'neo-badge bg-neon-yellow text-[#111111] px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide';
+            if (q.dim === 'EI') {
+                quizStageText.textContent = '阶段一 · 能量与社交防线';
+                quizStageText.className = 'neo-badge bg-klein-blue text-white px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide';
                 quizProgressBar.className = 'h-full bg-klein-blue progress-fill';
-            } else if (progress <= 70) {
-                quizStageText.textContent = '防线正在瓦解，底牌快露出来了';
+            } else if (q.dim === 'SN') {
+                quizStageText.textContent = '阶段二 · 认知与信息处理';
+                quizStageText.className = 'neo-badge bg-neon-yellow text-[#111111] px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide';
+                quizProgressBar.className = 'h-full bg-neon-yellow progress-fill';
+            } else if (q.dim === 'TF') {
+                quizStageText.textContent = '阶段三 · 决策刀与情绪糖';
                 quizStageText.className = 'neo-badge bg-acid-green text-[#111111] px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide';
                 quizProgressBar.className = 'h-full bg-acid-green progress-fill';
+            } else if (q.dim === 'JP') {
+                quizStageText.textContent = '阶段四 · 掌控欲与松弛感';
+                quizStageText.className = 'neo-badge bg-[#111111] text-white px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide';
+                quizProgressBar.className = 'h-full bg-[#111111] progress-fill';
+            } else if (q.dim === 'AT') {
+                quizStageText.textContent = '阶段五 · A/T 情绪稳态扫描';
+                quizStageText.className = 'neo-badge bg-neo-orange text-white px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide';
+                quizProgressBar.className = 'h-full bg-neo-orange progress-fill';
             } else {
-                quizStageText.textContent = '即将进入恋爱死穴清算环节';
+                quizStageText.textContent = '最终阶段 · 恋爱死穴与高压校准';
                 quizStageText.className = 'neo-badge bg-electric-red text-white px-2.5 py-1 rounded-md text-xs font-extrabold tracking-wide';
                 quizProgressBar.className = 'h-full bg-electric-red progress-fill';
             }
 
             quizDimensionTag.textContent = q.tag;
-            quizDimensionTag.className = `neo-badge ${q.tagBg} text-xs font-black tracking-wider px-3 py-1 rounded-md uppercase`;
-
-            quizQuestionText.textContent = `${q.id}. ${q.text}`;
+            quizDimensionTag.className = `neo-badge ${q.tagBg} text-xs font-black tracking-wider px-3 py-1 rounded-md`;
+            quizQuestionText.textContent = `${currentIndex + 1}. ${q.text}`;
             btnPrev.disabled = currentIndex === 0;
 
-            // 渲染选项
+            const isDual = q.options.length === 2;
+            quizHintText.textContent = isDual ? '可点「非常像我 / 稍微像我」精准加权' : '选最戳中你的一条';
+
             quizOptionsContainer.innerHTML = '';
+            const saved = answers[q.id];
+
             q.options.forEach(opt => {
-                const btn = document.createElement('button');
-                btn.type = 'button';
-                const isSelected = answers[q.id] === opt.val;
-                btn.className = `option-btn w-full text-left p-4 sm:p-5 rounded-xl flex items-start gap-3.5 cursor-pointer ${isSelected ? 'selected' : ''}`;
-                btn.innerHTML = `
-                    <span class="option-key flex-shrink-0 w-8 h-8 rounded-lg bg-[#111111] text-[#FFE600] border-2 border-[#111111] flex items-center justify-center text-sm font-black mt-0.5 transition-colors">${opt.key}</span>
-                    <span class="option-text text-sm sm:text-base font-bold text-[#111111] leading-relaxed">${opt.text}</span>
-                `;
-                btn.addEventListener('click', () => handleSelectOption(q.id, opt.val, btn));
-                quizOptionsContainer.appendChild(btn);
+                if (isDual) {
+                    const wrap = document.createElement('div');
+                    const isSelected = saved && saved.val === opt.val;
+                    wrap.className = `option-btn w-full text-left p-4 rounded-xl flex flex-col gap-3 cursor-pointer ${isSelected ? 'selected' : ''}`;
+                    wrap.innerHTML = `
+                        <div class="flex items-start gap-3">
+                            <span class="option-key flex-shrink-0 w-7 h-7 rounded-lg bg-[#111111] text-[#FFE600] border-2 border-[#111111] flex items-center justify-center text-xs font-black mt-0.5">${opt.key}</span>
+                            <span class="option-text text-sm sm:text-base font-bold text-[#111111] leading-relaxed">${opt.text}</span>
+                        </div>
+                        <div class="flex items-center gap-2 pl-10">
+                            <button type="button" data-w="2" class="strength-btn ${isSelected && saved.weight === 2 ? 'active' : 'bg-[#F4F1EA] text-[#111111]'} px-3 py-1 rounded-md text-xs font-black cursor-pointer">非常像我</button>
+                            <button type="button" data-w="1" class="strength-btn ${isSelected && saved.weight === 1 ? 'active' : 'bg-white text-[#111111]'} px-3 py-1 rounded-md text-xs font-black cursor-pointer">有点像我</button>
+                        </div>
+                    `;
+                    // 点整张卡默认权重 2，点具体按钮按对应权重
+                    wrap.addEventListener('click', (e) => {
+                        const wBtn = e.target.closest('.strength-btn');
+                        const weight = wBtn ? parseInt(wBtn.dataset.w, 10) : 2;
+                        handleSelect(q.id, opt.val, weight, wrap, wBtn);
+                    });
+                    quizOptionsContainer.appendChild(wrap);
+                } else {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    const isSelected = saved && saved.val === opt.val;
+                    btn.className = `option-btn w-full text-left p-4 rounded-xl flex items-start gap-3 cursor-pointer ${isSelected ? 'selected' : ''}`;
+                    btn.innerHTML = `
+                        <span class="option-key flex-shrink-0 w-7 h-7 rounded-lg bg-[#111111] text-[#FFE600] border-2 border-[#111111] flex items-center justify-center text-xs font-black mt-0.5">${opt.key}</span>
+                        <span class="option-text text-sm sm:text-base font-bold text-[#111111] leading-relaxed">${opt.text}</span>
+                    `;
+                    btn.addEventListener('click', () => handleSelect(q.id, opt.val, 1, btn, null));
+                    quizOptionsContainer.appendChild(btn);
+                }
             });
 
-            // 触发干脆的弹窗动画
             quizCard.classList.remove('pop-in');
             void quizCard.offsetWidth;
             quizCard.classList.add('pop-in');
         }
 
-        // 选择选项后停顿 0.25 秒自动滑入下一题
-        function handleSelectOption(questionId, value, clickedBtn) {
+        function handleSelect(qId, val, weight, el, wBtn) {
             if (isTransitioning) return;
             isTransitioning = true;
+            answers[qId] = { val, weight };
 
-            answers[questionId] = value;
-
-            const allBtns = quizOptionsContainer.querySelectorAll('.option-btn');
-            allBtns.forEach(b => b.classList.remove('selected'));
-            clickedBtn.classList.add('selected');
+            quizOptionsContainer.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            quizOptionsContainer.querySelectorAll('.strength-btn').forEach(b => b.classList.remove('active'));
+            el.classList.add('selected');
+            if (wBtn) {
+                wBtn.classList.add('active');
+            } else {
+                const defaultBtn = el.querySelector('.strength-btn[data-w="2"]');
+                if (defaultBtn) defaultBtn.classList.add('active');
+            }
 
             setTimeout(() => {
-                if (currentIndex < QUESTIONS.length - 1) {
+                if (currentIndex < activeQuestions.length - 1) {
                     currentIndex++;
                     renderQuestion();
                 } else {
                     showResult();
                 }
                 isTransitioning = false;
-            }, 250);
+            }, 220);
         }
 
-        // 计算并展示结果海报
+        function intensityLabel(pct) {
+            if (pct >= 80) return '极强偏好';
+            if (pct >= 65) return '明显偏好';
+            if (pct >= 55) return '轻度偏好';
+            return '边界均衡型';
+        }
+
         function showResult() {
-            const counts = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0, A: 0, T_id: 0 };
+            const facetScores = {};
+            Object.keys(FACET_META).forEach(fk => {
+                const m = FACET_META[fk];
+                facetScores[fk] = { [m.left]: 0, [m.right]: 0 };
+            });
 
-            for (let i = 1; i <= 28; i++) {
-                const v = answers[i];
-                if (counts.hasOwnProperty(v)) {
-                    counts[v]++;
+            activeQuestions.forEach(q => {
+                const ans = answers[q.id];
+                if (!ans) return;
+                if (q.dim === 'AT') {
+                    if (ans.val === 'A') scores.A += ans.weight;
+                    else scores.T_id += ans.weight;
+                } else if (['EI', 'SN', 'TF', 'JP'].includes(q.dim)) {
+                    scores[ans.val] += ans.weight;
+                    if (q.facet && facetScores[q.facet]) {
+                        facetScores[q.facet][ans.val] += ans.weight;
+                    }
                 }
-            }
+            });
 
-            const ei = counts.I >= counts.E ? 'I' : 'E';
-            const sn = counts.N >= counts.S ? 'N' : 'S';
-            const tf = counts.F >= counts.T ? 'F' : 'T';
-            const jp = counts.J >= counts.P ? 'J' : 'P';
-            const mbtiType = `${ei}${sn}${tf}${jp}`;
+            const ei = scores.I >= scores.E ? 'I' : 'E';
+            const sn = scores.N >= scores.S ? 'N' : 'S';
+            const tf = scores.F >= scores.T ? 'F' : 'T';
+            const jp = scores.J >= scores.P ? 'J' : 'P';
+            const at = scores.T_id > scores.A ? 'T' : 'A';
+            const baseType = `${ei}${sn}${tf}${jp}`;
+            const fullType = `${baseType}-${at}`;
 
-            const profile = PROFILES[mbtiType] || PROFILES['INFJ'];
+            const profile = PROFILES[baseType] || PROFILES['INFJ'];
+            const atInfo = AT_META[at];
 
-            document.getElementById('result-type').textContent = mbtiType;
+            // 头部总览
+            document.getElementById('result-type').textContent = fullType;
+            document.getElementById('result-archetype').textContent = `${profile.archetype} · ${atInfo.label}`;
+            document.getElementById('result-rarity').textContent = `人群参考占比 ${profile.rarity}`;
+            document.getElementById('result-mode-badge').textContent = selectedMode === 'pro' ? '深度专业版 · 60题' : '极速摸底版 · 32题';
             document.getElementById('result-title').textContent = profile.title;
-            document.getElementById('result-core').textContent = profile.core;
-            document.getElementById('result-love').textContent = profile.love;
-            document.getElementById('result-attract').textContent = profile.attract;
-            document.getElementById('result-avoid').textContent = profile.avoid;
+            document.getElementById('result-one-liner').textContent = profile.oneLiner;
+            document.getElementById('result-serial').textContent = `FILE #${fullType}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-            const randomCode = Math.floor(1000 + Math.random() * 9000);
-            document.getElementById('result-serial').textContent = `FILE #${mbtiType}-${randomCode}`;
-
-            // 专属死穴补刀
-            const ans29 = answers[29] || 'A';
-            const ans30 = answers[30] || 'A';
-            document.getElementById('result-extra-stab').innerHTML = `
-                <p>${EXTRA_STAB_29[ans29]}</p>
-                <p>${EXTRA_STAB_30[ans30]}</p>
-            `;
-
-            // 四个维度各自拥有专属的鲜明高饱和色彩进度条
-            const dimPairs = [
-                { leftName: '内倾 I', rightName: '外倾 E', leftCount: counts.I, rightCount: counts.E, color: '#0047FF' }, // 克莱因蓝
-                { leftName: '直觉 N', rightName: '实感 S', leftCount: counts.N, rightCount: counts.S, color: '#FF2A5F' }, // 电光红
-                { leftName: '情感 F', rightName: '思考 T', leftCount: counts.F, rightCount: counts.T, color: '#00E676' }, // 酸性绿
-                { leftName: '判断 J', rightName: '感知 P', leftCount: counts.J, rightCount: counts.P, color: '#FFE600' }  // 荧光黄
+            // 进度条
+            const dims = [
+                { l: 'I', ln: '内倾 I', lc: scores.I, r: 'E', rn: '外倾 E', rc: scores.E, color: '#0047FF' },
+                { l: 'N', ln: '直觉 N', lc: scores.N, r: 'S', rn: '实感 S', rc: scores.S, color: '#FF2A5F' },
+                { l: 'F', ln: '情感 F', lc: scores.F, r: 'T', rn: '思考 T', rc: scores.T, color: '#00E676' },
+                { l: 'J', ln: '判断 J', lc: scores.J, r: 'P', rn: '感知 P', rc: scores.P, color: '#FFE600' },
+                { l: 'T', ln: '敏感进取 -T', lc: scores.T_id, r: 'A', rn: '坚定稳态 -A', rc: scores.A, color: '#FF6B00' }
             ];
-
-            const barsContainer = document.getElementById('dimension-bars');
-            barsContainer.innerHTML = dimPairs.map(pair => {
-                const total = pair.leftCount + pair.rightCount || 1;
-                const leftPct = Math.round((pair.leftCount / total) * 100);
-                const rightPct = 100 - leftPct;
-                const leftActive = leftPct >= rightPct;
-
+            document.getElementById('dimension-bars').innerHTML = dims.map(d => {
+                const total = d.lc + d.rc || 1;
+                const lp = Math.round((d.lc / total) * 100);
+                const rp = 100 - lp;
+                const winPct = Math.max(lp, rp);
+                const leftWin = lp >= rp;
                 return `
                     <div>
-                        <div class="flex justify-between items-center text-xs mb-1.5 font-black">
-                            <span class="${leftActive ? 'bg-[#111111] text-white px-2 py-0.5 rounded' : 'text-neutral-500'}">${pair.leftName} ${leftPct}%</span>
-                            <span class="${!leftActive ? 'bg-[#111111] text-white px-2 py-0.5 rounded' : 'text-neutral-500'}">${rightPct}% ${pair.rightName}</span>
+                        <div class="flex justify-between items-center text-xs mb-1.5 font-black gap-2">
+                            <span class="${leftWin ? 'bg-[#111111] text-white px-2 py-0.5 rounded' : 'text-neutral-500'}">${d.ln} ${lp}%</span>
+                            <span class="text-[10px] font-bold text-neutral-500 hidden sm:inline">${intensityLabel(winPct)}</span>
+                            <span class="${!leftWin ? 'bg-[#111111] text-white px-2 py-0.5 rounded' : 'text-neutral-500'}">${rp}% ${d.rn}</span>
                         </div>
                         <div class="w-full h-4 bg-white border-[2.5px] border-[#111111] rounded-full overflow-hidden flex shadow-[2px_2px_0px_#111111]">
-                            <div class="h-full transition-all duration-700" style="width: ${leftPct}%; background-color: ${leftActive ? pair.color : '#E2E8F0'}; border-right: 2px solid #111111;"></div>
-                            <div class="h-full transition-all duration-700" style="width: ${rightPct}%; background-color: ${!leftActive ? pair.color : '#E2E8F0'};"></div>
+                            <div class="h-full transition-all duration-700" style="width: ${lp}%; background-color: ${leftWin ? d.color : '#E2E8F0'}; border-right: 2px solid #111111;"></div>
+                            <div class="h-full transition-all duration-700" style="width: ${rp}%; background-color: ${!leftWin ? d.color : '#E2E8F0'};"></div>
                         </div>
                     </div>
                 `;
             }).join('');
 
-            // 保存分享文案
-            window.currentShareText =
-`【MBTI 犀利解剖室 · 绝密鉴定报告】
-真实代码：${mbtiType} · ${profile.title}
+            // Step II 20 子维度 DNA 切片
+            const dimGroups = [
+                { key: 'EI', title: 'E–I · 能量与社交', color: '#0047FF', pref: ei },
+                { key: 'SN', title: 'S–N · 信息与感知', color: '#FF2A5F', pref: sn },
+                { key: 'TF', title: 'T–F · 决策与共情', color: '#00E676', pref: tf },
+                { key: 'JP', title: 'J–P · 行动与掌控', color: '#FFE600', pref: jp }
+            ];
+            let oopCount = 0;
+            const facetContainer = document.getElementById('facet-groups-container');
+            facetContainer.innerHTML = dimGroups.map(g => {
+                const keys = Object.keys(FACET_META).filter(k => FACET_META[k].dim === g.key);
+                const rows = keys.map(fk => {
+                    const m = FACET_META[fk];
+                    const lv = facetScores[fk][m.left] || 0;
+                    const rv = facetScores[fk][m.right] || 0;
+                    const tot = lv + rv;
+                    const lp = tot === 0 ? 50 : Math.round((lv / tot) * 100);
+                    const rp = 100 - lp;
+                    const winSide = lv > rv ? m.left : (rv > lv ? m.right : 'MID');
+                    const isOOP = winSide !== 'MID' && winSide !== g.pref;
+                    if (isOOP) oopCount++;
+                    return `
+                        <div class="mb-2.5 last:mb-0">
+                            <div class="flex items-center justify-between text-[11px] font-bold mb-1 gap-1">
+                                <span class="${winSide === m.left ? 'text-[#111111] font-black' : 'text-neutral-500'}">${m.leftName}</span>
+                                <span class="text-[10px]">
+                                    ${isOOP ? '<span class="bg-electric-red text-white px-1 rounded font-black">反差</span>' : (winSide === 'MID' ? '<span class="bg-neutral-200 px-1 rounded text-neutral-700 font-bold">双修</span>' : '')}
+                                </span>
+                                <span class="${winSide === m.right ? 'text-[#111111] font-black' : 'text-neutral-500'}">${m.rightName}</span>
+                            </div>
+                            <div class="w-full h-2.5 bg-white border-2 border-[#111111] rounded-full overflow-hidden flex">
+                                <div class="h-full" style="width:${lp}%; background:${winSide === m.left ? g.color : '#E5E7EB'};"></div>
+                                <div class="h-full" style="width:${rp}%; background:${winSide === m.right ? g.color : '#E5E7EB'};"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+                return `
+                    <div class="bg-[#F4F1EA] border-2 border-[#111111] rounded-lg p-3.5">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <span class="text-xs font-black text-[#111111]">${g.title}</span>
+                            <span class="text-[10px] font-black bg-[#111111] text-white px-1.5 py-0.5 rounded">主偏向: ${g.pref}</span>
+                        </div>
+                        ${rows}
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('facet-oop-count').textContent = selectedMode === 'pro'
+                ? `发现 ${oopCount} 项反常规特质`
+                : `极速版精简采样 · 发现 ${oopCount} 项反差`;
 
-▶ 核心底牌：
-${profile.core}
+            // 认知功能栈
+            const roles = ['主导功能 · 默认自动驾驶', '辅助功能 · 平衡与外援', '第三功能 · 成长与暗雷', '劣势功能 · 崩溃劫持点'];
+            document.getElementById('stack-code-label').textContent = profile.stack.join(' → ');
+            document.getElementById('cognitive-stack-container').innerHTML = profile.stack.map((code, idx) => {
+                const fn = COGNITIVE_FUNCS[code];
+                return `
+                    <div class="bg-white border-2 border-[#111111] rounded-xl p-3.5 shadow-[3px_3px_0px_#111111]">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <span class="text-[11px] font-black text-neutral-600">${roles[idx]}</span>
+                            <span class="text-[10px] font-black text-white px-1.5 py-0.5 rounded border border-[#111111]" style="background:${fn.color}">${fn.tag}</span>
+                        </div>
+                        <div class="text-base font-black text-[#111111] mb-1">${fn.name}</div>
+                        <p class="text-xs font-semibold text-neutral-700 leading-relaxed">${fn.desc}</p>
+                    </div>
+                `;
+            }).join('');
 
-▶ 恋爱致命死穴：
-${profile.love}
+            // 各核心文字模块
+            document.getElementById('result-surface').textContent = profile.surface;
+            document.getElementById('result-core').textContent = profile.core;
+            document.getElementById('result-at-title').textContent = atInfo.title;
+            document.getElementById('result-at-desc').textContent = atInfo.desc;
 
-▶ 死穴精准补刀：
-${EXTRA_STAB_29[ans29]}
-${EXTRA_STAB_30[ans30]}
+            document.getElementById('result-crush').textContent = profile.crush;
+            document.getElementById('result-conflict').textContent = profile.conflict;
+            document.getElementById('result-love').textContent = profile.love;
+            document.getElementById('result-attract').textContent = profile.attract;
+            document.getElementById('result-avoid').textContent = profile.avoid;
 
+            // 动态补刀
+            const aEnd = (answers[49] && answers[49].val) || 'A';
+            const aHabit = (answers[50] && answers[50].val) || 'A';
+            const aGrip = (answers[51] && answers[51].val) || 'A';
+            const aFight = (answers[52] && answers[52].val) || 'A';
+            document.getElementById('result-extra-stab').innerHTML = `
+                <p>${EXTRA_STAB.LOVE_END[aEnd]}</p>
+                <p>${EXTRA_STAB.LOVE_HABIT[aHabit]}</p>
+                <p>${EXTRA_STAB.FIGHT[aFight]}</p>
+            `;
+
+            document.getElementById('result-work-strength').textContent = profile.workStrength;
+            document.getElementById('result-work-drain').textContent = profile.workDrain;
+            document.getElementById('result-work-trap').textContent = profile.workTrap;
+
+            document.getElementById('result-loop-label').textContent = profile.loop.label;
+            document.getElementById('result-loop-desc').textContent = profile.loop.desc;
+            document.getElementById('result-grip-label').textContent = profile.grip.label;
+            document.getElementById('result-grip-desc').textContent = profile.grip.desc;
+            document.getElementById('result-stress-extra').textContent = EXTRA_STAB.GRIP[aGrip];
+
+            document.getElementById('result-social-role').textContent = profile.socialRole;
+            document.getElementById('result-social-trigger').textContent = profile.socialTrigger;
+
+            document.getElementById('result-growth-list').innerHTML = [
+                ...profile.growth,
+                atInfo.extraGrowth
+            ].map((item, i) => `
+                <li class="flex items-start gap-2.5 bg-white border-2 border-[#111111] rounded-lg p-3">
+                    <span class="flex-shrink-0 w-6 h-6 rounded bg-[#111111] text-[#FFE600] text-xs font-black flex items-center justify-center mt-0.5">${i + 1}</span>
+                    <span>${item}</span>
+                </li>
+            `).join('');
+
+            // 生成两版分享文案
+            window.shareShortText =
+`【MBTI 犀利解剖室 · 绝密鉴定】
+真实代码：${fullType}（${profile.archetype} · ${atInfo.label}）
+称号：${profile.title}
+功能栈：${profile.stack.join(' → ')}
+反常规子维度：${oopCount} 项
+
+▶ 一句话定性：${profile.oneLiner}
+▶ 恋爱致命死穴：${profile.love}
 ▶ 宿命吸引：${profile.attract}
-▶ 避雷警告：${profile.avoid}`;
+▶ 绝对避雷：${profile.avoid}`;
+
+            window.shareFullText =
+`${window.shareShortText}
+
+【表象 vs 内核】
+外在面具：${profile.surface}
+底层内核：${profile.core}
+情绪稳态（${atInfo.title}）：${atInfo.desc}
+
+【恋爱与冲突】
+心动机制：${profile.crush}
+争吵模式：${profile.conflict}
+${EXTRA_STAB.LOVE_END[aEnd]}
+${EXTRA_STAB.LOVE_HABIT[aHabit]}
+${EXTRA_STAB.FIGHT[aFight]}
+
+【职场与搞钱】
+天赋赛道：${profile.workStrength}
+致死消耗：${profile.workDrain}
+隐藏雷区：${profile.workTrap}
+
+【压力黑化】
+死循环（${profile.loop.label}）：${profile.loop.desc}
+劣势劫持（${profile.grip.label}）：${profile.grip.desc}
+${EXTRA_STAB.GRIP[aGrip]}
+
+【社交与破局处方】
+生态位：${profile.socialRole}
+雷点：${profile.socialTrigger}
+建议：
+1. ${profile.growth[0]}
+2. ${profile.growth[1]}
+3. ${profile.growth[2]}
+4. ${atInfo.extraGrowth}`;
 
             viewQuiz.classList.add('hidden');
             viewResult.classList.remove('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
-        // 复制结果文案（兼容 iframe 环境）
-        btnCopy.addEventListener('click', () => {
-            const text = window.currentShareText || '';
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
+        function copyText(text, msg) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
+            } else {
+                fallbackCopy(text, msg);
+            }
+        }
+        function fallbackCopy(text, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
             try {
                 document.execCommand('copy');
-                showToast('已复制！快去发朋友圈/群聊扎心');
-            } catch (err) {
-                showToast('复制失败，请手动截图保存海报');
+                showToast(msg);
+            } catch (e) {
+                showToast('复制失败，请手动长按或截图保存');
             } finally {
-                document.body.removeChild(textarea);
+                document.body.removeChild(ta);
             }
-        });
+        }
+
+        btnCopyFull.addEventListener('click', () => copyText(window.shareFullText || '', '已复制完整解剖报告！'));
+        btnCopyShort.addEventListener('click', () => copyText(window.shareShortText || '', '已复制精简晒图文案！'));
 
         function showToast(msg) {
             const toast = document.getElementById('toast');
