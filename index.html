@@ -118,21 +118,64 @@
             color: #FFFFFF;
         }
 
-        .strength-btn {
-            border: 2.5px solid var(--ink-black);
-            box-shadow: 2px 2px 0px var(--ink-black);
-            transition: all 0.1s ease;
+        /* 清晰分明的 A / B 对照卡片 */
+        .choice-card-a, .choice-card-b {
+            background-color: #FFFFFF;
+            border: 3px solid var(--ink-black);
+            box-shadow: 4px 4px 0px var(--ink-black);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
         }
-        .strength-btn:hover {
-            transform: translate(-1px, -1px);
-            box-shadow: 3px 3px 0px var(--ink-black);
+        .choice-card-a:hover, .choice-card-a.hovered {
+            background-color: #EEF4FF;
+            border-color: var(--klein-blue);
+            box-shadow: 5px 5px 0px var(--klein-blue);
+            transform: translate(-2px, -2px);
         }
-        .strength-btn.active {
-            background-color: #111111;
-            color: #FFE600;
+        .choice-card-b:hover, .choice-card-b.hovered {
+            background-color: #FFF0F3;
+            border-color: var(--electric-red);
+            box-shadow: 5px 5px 0px var(--electric-red);
+            transform: translate(-2px, -2px);
+        }
+        .choice-card-a.selected {
+            background-color: var(--klein-blue);
+            color: #FFFFFF;
             transform: translate(2px, 2px);
-            box-shadow: 0px 0px 0px var(--ink-black);
+            box-shadow: 2px 2px 0px var(--ink-black);
         }
+        .choice-card-a.selected .option-text { color: #FFFFFF; }
+        .choice-card-a.selected .option-key { background-color: var(--neon-yellow); color: var(--ink-black); }
+        .choice-card-b.selected {
+            background-color: var(--electric-red);
+            color: #FFFFFF;
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px var(--ink-black);
+        }
+        .choice-card-b.selected .option-text { color: #FFFFFF; }
+        .choice-card-b.selected .option-key { background-color: var(--neon-yellow); color: var(--ink-black); }
+
+        /* 4 阶水平倾向谱系按钮 */
+        .spectrum-btn {
+            border: 2.5px solid var(--ink-black);
+            box-shadow: 3px 3px 0px var(--ink-black);
+            transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease, color 0.1s ease;
+        }
+        .spectrum-btn:hover {
+            transform: translate(-1px, -2px);
+            box-shadow: 4px 5px 0px var(--ink-black);
+        }
+        .spectrum-btn:active, .spectrum-btn.active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px var(--ink-black);
+        }
+        .spec-a-strong { background-color: #DBEAFE; color: #0033B8; }
+        .spec-a-strong:hover, .spec-a-strong.active { background-color: var(--klein-blue); color: #FFFFFF; }
+        .spec-a-mild { background-color: #F4F8FF; color: #1E40AF; }
+        .spec-a-mild:hover, .spec-a-mild.active { background-color: #60A5FA; color: #111111; }
+        .spec-b-mild { background-color: #FFF5F7; color: #BE123C; }
+        .spec-b-mild:hover, .spec-b-mild.active { background-color: #FB7185; color: #111111; }
+        .spec-b-strong { background-color: #FFE4EA; color: #B91C1C; }
+        .spec-b-strong:hover, .spec-b-strong.active { background-color: var(--electric-red); color: #FFFFFF; }
 
         .pop-in {
             animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
@@ -1513,50 +1556,120 @@
             btnPrev.disabled = currentIndex === 0;
 
             const isDual = q.options.length === 2;
-            quizHintText.textContent = isDual ? '可点「非常像我 / 稍微像我」精准加权' : '选最戳中你的一条';
+            quizHintText.textContent = isDual ? '下方 4 档点选你的倾向（直接点 A/B 卡也可）' : '选最戳中你的一条';
 
             quizOptionsContainer.innerHTML = '';
             const saved = answers[q.id];
 
-            q.options.forEach(opt => {
-                if (isDual) {
-                    const wrap = document.createElement('div');
-                    const isSelected = saved && saved.val === opt.val;
-                    wrap.className = `option-btn w-full text-left p-4 rounded-xl flex flex-col gap-3 cursor-pointer ${isSelected ? 'selected' : ''}`;
-                    wrap.innerHTML = `
-                        <div class="flex items-start gap-3">
-                            <span class="option-key flex-shrink-0 w-7 h-7 rounded-lg bg-[#111111] text-[#FFE600] border-2 border-[#111111] flex items-center justify-center text-xs font-black mt-0.5">${opt.key}</span>
-                            <span class="option-text text-sm sm:text-base font-bold text-[#111111] leading-relaxed">${opt.text}</span>
-                        </div>
-                        <div class="flex items-center gap-2 pl-10">
-                            <button type="button" data-w="2" class="strength-btn ${isSelected && saved.weight === 2 ? 'active' : 'bg-[#F4F1EA] text-[#111111]'} px-3 py-1 rounded-md text-xs font-black cursor-pointer">非常像我</button>
-                            <button type="button" data-w="1" class="strength-btn ${isSelected && saved.weight === 1 ? 'active' : 'bg-white text-[#111111]'} px-3 py-1 rounded-md text-xs font-black cursor-pointer">有点像我</button>
-                        </div>
-                    `;
-                    // 点整张卡默认权重 2，点具体按钮按对应权重
-                    wrap.addEventListener('click', (e) => {
-                        const wBtn = e.target.closest('.strength-btn');
-                        const weight = wBtn ? parseInt(wBtn.dataset.w, 10) : 2;
-                        handleSelect(q.id, opt.val, weight, wrap, wBtn);
-                    });
-                    quizOptionsContainer.appendChild(wrap);
-                } else {
+            if (isDual) {
+                const optA = q.options[0];
+                const optB = q.options[1];
+                const selA = saved && saved.val === optA.val;
+                const selB = saved && saved.val === optB.val;
+
+                // 干净清爽的 A / B 对照卡片（无嵌套小按钮干扰阅读）
+                const pairGrid = document.createElement('div');
+                pairGrid.className = 'grid grid-cols-1 gap-3';
+
+                const cardA = document.createElement('button');
+                cardA.type = 'button';
+                cardA.className = `choice-card-a w-full text-left p-4 sm:p-5 rounded-xl flex items-start gap-3.5 cursor-pointer ${selA ? 'selected' : ''}`;
+                cardA.innerHTML = `
+                    <span class="option-key flex-shrink-0 w-8 h-8 rounded-lg bg-[#0047FF] text-white border-2 border-[#111111] flex items-center justify-center text-sm font-black mt-0.5">A</span>
+                    <span class="option-text text-[15px] sm:text-base font-bold text-[#111111] leading-relaxed">${optA.text}</span>
+                `;
+
+                const cardB = document.createElement('button');
+                cardB.type = 'button';
+                cardB.className = `choice-card-b w-full text-left p-4 sm:p-5 rounded-xl flex items-start gap-3.5 cursor-pointer ${selB ? 'selected' : ''}`;
+                cardB.innerHTML = `
+                    <span class="option-key flex-shrink-0 w-8 h-8 rounded-lg bg-[#FF2A5F] text-white border-2 border-[#111111] flex items-center justify-center text-sm font-black mt-0.5">B</span>
+                    <span class="option-text text-[15px] sm:text-base font-bold text-[#111111] leading-relaxed">${optB.text}</span>
+                `;
+
+                pairGrid.appendChild(cardA);
+                pairGrid.appendChild(cardB);
+                quizOptionsContainer.appendChild(pairGrid);
+
+                // 清晰明朗的 4 阶水平倾向谱系条
+                const barWrap = document.createElement('div');
+                barWrap.className = 'mt-3 pt-4 border-t-2 border-dashed border-neutral-300';
+                barWrap.innerHTML = `
+                    <div class="flex items-center justify-between text-[11px] font-black text-neutral-600 mb-2 px-0.5">
+                        <span class="text-[#0047FF]">← 更偏向 A</span>
+                        <span class="text-neutral-400">选择符合程度</span>
+                        <span class="text-[#FF2A5F]">更偏向 B →</span>
+                    </div>
+                `;
+                const bar = document.createElement('div');
+                bar.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5';
+
+                const choices = [
+                    { label: '非常像 A', dot: '●', side: 'A', opt: optA, w: 2, cls: 'spec-a-strong', card: cardA },
+                    { label: '有点像 A', dot: '◐', side: 'A', opt: optA, w: 1, cls: 'spec-a-mild', card: cardA },
+                    { label: '有点像 B', dot: '◐', side: 'B', opt: optB, w: 1, cls: 'spec-b-mild', card: cardB },
+                    { label: '非常像 B', dot: '●', side: 'B', opt: optB, w: 2, cls: 'spec-b-strong', card: cardB }
+                ];
+
+                choices.forEach(c => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    const isAct = saved && saved.val === c.opt.val && saved.weight === c.w;
+                    b.className = `spectrum-btn ${c.cls} ${isAct ? 'active' : ''} py-3 px-2 rounded-xl text-sm font-black flex items-center justify-center gap-1.5 cursor-pointer`;
+                    b.innerHTML = `<span class="text-base leading-none">${c.dot}</span><span>${c.label}</span>`;
+                    b.addEventListener('mouseenter', () => c.card.classList.add('hovered'));
+                    b.addEventListener('mouseleave', () => c.card.classList.remove('hovered'));
+                    b.addEventListener('click', () => handleSelectDual(q.id, c.opt.val, c.w, c.card, b));
+                    bar.appendChild(b);
+                });
+
+                // 直接点 A / B 卡也立即按「非常像 A/B」选中
+                cardA.addEventListener('click', () => handleSelectDual(q.id, optA.val, 2, cardA, bar.children[0]));
+                cardB.addEventListener('click', () => handleSelectDual(q.id, optB.val, 2, cardB, bar.children[3]));
+
+                barWrap.appendChild(bar);
+                quizOptionsContainer.appendChild(barWrap);
+            } else {
+                q.options.forEach(opt => {
                     const btn = document.createElement('button');
                     btn.type = 'button';
                     const isSelected = saved && saved.val === opt.val;
                     btn.className = `option-btn w-full text-left p-4 rounded-xl flex items-start gap-3 cursor-pointer ${isSelected ? 'selected' : ''}`;
                     btn.innerHTML = `
-                        <span class="option-key flex-shrink-0 w-7 h-7 rounded-lg bg-[#111111] text-[#FFE600] border-2 border-[#111111] flex items-center justify-center text-xs font-black mt-0.5">${opt.key}</span>
-                        <span class="option-text text-sm sm:text-base font-bold text-[#111111] leading-relaxed">${opt.text}</span>
+                        <span class="option-key flex-shrink-0 w-8 h-8 rounded-lg bg-[#111111] text-[#FFE600] border-2 border-[#111111] flex items-center justify-center text-sm font-black mt-0.5">${opt.key}</span>
+                        <span class="option-text text-[15px] sm:text-base font-bold text-[#111111] leading-relaxed">${opt.text}</span>
                     `;
                     btn.addEventListener('click', () => handleSelect(q.id, opt.val, 1, btn, null));
                     quizOptionsContainer.appendChild(btn);
-                }
-            });
+                });
+            }
 
             quizCard.classList.remove('pop-in');
             void quizCard.offsetWidth;
             quizCard.classList.add('pop-in');
+        }
+
+        function handleSelectDual(qId, val, weight, cardEl, specBtn) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            answers[qId] = { val, weight };
+
+            quizOptionsContainer.querySelectorAll('.choice-card-a, .choice-card-b').forEach(c => {
+                c.classList.remove('selected', 'hovered');
+            });
+            quizOptionsContainer.querySelectorAll('.spectrum-btn').forEach(b => b.classList.remove('active'));
+            cardEl.classList.add('selected');
+            if (specBtn) specBtn.classList.add('active');
+
+            setTimeout(() => {
+                if (currentIndex < activeQuestions.length - 1) {
+                    currentIndex++;
+                    renderQuestion();
+                } else {
+                    showResult();
+                }
+                isTransitioning = false;
+            }, 240);
         }
 
         function handleSelect(qId, val, weight, el, wBtn) {
